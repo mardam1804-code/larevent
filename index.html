@@ -1,0 +1,3352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Larhall Event & Banquet Pro | Commercial Event & Catering ERP</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --brand-primary: #b45309;
+      --brand-primary-dark: #92400e;
+      --brand-primary-light: #fef3c7;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .brand-bg { background-color: var(--brand-primary); }
+    .brand-bg-hover:hover { background-color: var(--brand-primary-dark); }
+    .brand-text { color: var(--brand-primary); }
+    .brand-border { border-color: var(--brand-primary); }
+    .brand-soft-bg { background-color: var(--brand-primary-light); }
+
+    /* Non-Overlapping Desktop Flex Layout & Off-Canvas Mobile Drawer */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 270px;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease, width 0.25s ease;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 55;
+      display: none;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    .main-wrap {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      margin-left: 0;
+    }
+
+    .content-area {
+      width: 100%;
+      max-width: 100%;
+      padding: 14px 14px 88px 14px;
+    }
+
+    .bottom-nav {
+      display: flex;
+    }
+
+    @media (min-width: 1024px) {
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        width: 260px;
+        flex-shrink: 0;
+        transform: none !important;
+        z-index: 30;
+      }
+
+      .sidebar.collapsed {
+        width: 72px;
+      }
+
+      .sidebar.collapsed .sidebar-hide-collapsed {
+        display: none !important;
+      }
+
+      .sidebar.collapsed .sidebar-center-collapsed {
+        justify-content: center;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+
+      .sidebar-backdrop {
+        display: none !important;
+      }
+
+      .content-area {
+        padding: 20px 24px 32px 24px;
+      }
+
+      .bottom-nav {
+        display: none !important;
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Isolated Print Styles for A4 Reports & Invoices */
+    @media print {
+      body * { visibility: hidden !important; }
+      .sidebar, .sidebar-backdrop, .bottom-nav, header, #trial-banner { display: none !important; }
+      #print-area, #print-area * { visibility: visible !important; }
+      #print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: white !important;
+        color: black !important;
+        padding: 12mm !important;
+        margin: 0 !important;
+        z-index: 99999 !important;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-amber-900">
+
+  <!-- PRINT CONTAINER (Hidden on screen, visible on print) -->
+  <div id="print-area" class="hidden print:block"></div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- CONFIRMATION MODAL (Replaces window.confirm / alert) -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9998] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade">
+      <div class="flex items-start gap-4">
+        <div id="confirm-icon-wrap" class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 text-lg">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div class="flex-1">
+          <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl bg-red-600 text-white font-semibold text-sm hover:bg-red-700 transition shadow-sm">Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERIC DYNAMIC MODAL -->
+  <div id="app-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9000] hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 my-auto max-h-[92vh] flex flex-col animate-fade">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900">Modal Title</h3>
+        <button onclick="closeModal()" class="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- LICENSE LOCK / ACTIVATION SCREEN -->
+  <div id="lock-screen" class="fixed inset-0 bg-slate-950 text-white z-[8500] hidden overflow-y-auto p-4">
+    <div class="min-h-full flex items-center justify-center py-8">
+      <div class="max-w-lg w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl brand-bg flex items-center justify-center text-white text-xl shadow-lg">
+              <i class="fa-solid fa-crown"></i>
+            </div>
+            <div>
+              <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Commercial Edition</span>
+              <h1 class="text-xl font-extrabold tracking-tight">Larhall Event & Banquet Pro</h1>
+            </div>
+          </div>
+          <span id="lock-status-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/30">TRIAL EXPIRED</span>
+        </div>
+
+        <p id="lock-reason-text" class="text-sm text-slate-300 leading-relaxed mb-6">
+          Your 30-day evaluation license has expired or requires commercial activation. Send your unique Installation ID below to the software vendor to obtain an official License Key.
+        </p>
+
+        <!-- Installation ID Box -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-5">
+          <label class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Device Installation ID</label>
+          <div class="flex items-center justify-between gap-2">
+            <code id="lock-install-id" class="text-lg sm:text-xl font-mono font-extrabold text-amber-400 tracking-wider">LEP-0000-0000</code>
+            <button onclick="copyInstallId()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white flex items-center gap-1.5 transition">
+              <i class="fa-regular fa-copy"></i> Copy ID
+            </button>
+          </div>
+        </div>
+
+        <!-- License Key Entry -->
+        <div class="space-y-3 mb-6">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Enter Commercial License Key</label>
+          <input id="license-key-input" type="text" placeholder="LEPK-XXXX-XXXX-XXXX" class="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-sm uppercase tracking-wider focus:outline-none focus:border-amber-500" />
+          <button onclick="activateLicenseFromInput()" class="w-full py-3.5 rounded-xl brand-bg brand-bg-hover text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-key"></i> Activate Commercial License
+          </button>
+        </div>
+
+        <!-- Non-Editable Vendor Contact -->
+        <div class="border-t border-slate-800 pt-5 space-y-4">
+          <div class="bg-slate-800/60 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p class="text-xs text-slate-400">Official Vendor Licensing Desk</p>
+              <p class="text-sm font-bold text-white mt-0.5 select-none">Larhall Technologies • Tel: <span class="text-amber-400 font-mono">08062324022</span></p>
+            </div>
+            <a href="tel:08062324022" class="w-10 h-10 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center hover:bg-emerald-600/30 transition" title="Call Vendor">
+              <i class="fa-solid fa-phone"></i>
+            </a>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <button id="lock-return-btn" onclick="hideLockScreen()" class="hidden text-slate-300 hover:text-white underline">
+              <i class="fa-solid fa-arrow-left mr-1"></i> Back to Active Trial
+            </button>
+            <span class="ml-auto text-[11px] text-slate-400">Contact vendor with your Installation ID for activation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN / STAFF SWITCHER SCREEN -->
+  <div id="login-screen" class="fixed inset-0 bg-slate-900 z-[8000] hidden overflow-y-auto p-4">
+    <div class="min-h-full flex items-center justify-center py-6">
+      <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+        <div class="brand-bg p-6 text-white text-center relative">
+          <div id="login-logo-box" class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur mx-auto flex items-center justify-center text-3xl mb-3 shadow-inner overflow-hidden">
+            <i class="fa-solid fa-champagne-glasses"></i>
+          </div>
+          <h1 id="login-brand-name" class="text-xl font-extrabold tracking-tight">Larhall Event & Banquet Pro</h1>
+          <p id="login-brand-motto" class="text-xs text-white/85 mt-1">Luxury Event Architecture & Culinary Excellence</p>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Select Staff Account</label>
+            <div id="login-user-list" class="grid grid-cols-1 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">4-Digit Security PIN</label>
+            <input id="login-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-xl font-mono tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-amber-500" onkeyup="if(event.key==='Enter') handleLogin()" />
+            <p class="text-[11px] text-slate-400 mt-1.5 text-center">Demo Default PINs: Admin <b class="text-slate-600">1234</b> • Coordinator <b class="text-slate-600">2222</b> • Chef <b class="text-slate-600">3333</b> • Store <b class="text-slate-600">4444</b> • Cashier <b class="text-slate-600">5555</b></p>
+          </div>
+
+          <button onclick="handleLogin()" class="w-full py-3.5 rounded-xl brand-bg brand-bg-hover text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In to Workspace
+          </button>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span id="login-license-badge" class="font-semibold text-amber-700">30-Day Demo Trial</span>
+            <button onclick="showLockScreen(true)" class="text-slate-600 hover:text-slate-900 font-semibold underline">Activate License</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="hidden app-shell">
+    <!-- MOBILE OFF-CANVAS BACKDROP -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="closeSidebarDrawer()"></div>
+
+    <!-- RESPONSIVE SIDEBAR (Sticky Flex Column on >=1024px, Off-Canvas Drawer on <1024px) -->
+    <aside id="app-sidebar" class="sidebar bg-slate-900 text-slate-200 border-r border-slate-800">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2 sidebar-center-collapsed">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="sidebar-logo" class="w-10 h-10 rounded-xl brand-bg flex items-center justify-center text-white text-lg shrink-0 overflow-hidden shadow">
+            <i class="fa-solid fa-champagne-glasses"></i>
+          </div>
+          <div class="min-w-0 sidebar-hide-collapsed">
+            <h2 id="sidebar-brand-name" class="font-extrabold text-white text-sm truncate">Larhall Event Pro</h2>
+            <p id="sidebar-brand-sub" class="text-[11px] text-slate-400 truncate">Events & Catering ERP</p>
+          </div>
+        </div>
+        <button onclick="closeSidebarDrawer()" class="lg:hidden w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center shrink-0" title="Close Menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <button onclick="toggleSidebarCollapse()" class="hidden lg:flex w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 items-center justify-center shrink-0" title="Collapse/Expand Menu">
+          <i id="sidebar-collapse-icon" class="fa-solid fa-angles-left text-xs"></i>
+        </button>
+      </div>
+
+      <nav id="desktop-nav" class="flex-1 px-2.5 py-4 space-y-1 overflow-y-auto"></nav>
+
+      <div class="p-3 border-t border-slate-800 space-y-2.5">
+        <div class="bg-slate-800/80 rounded-xl p-2.5 flex items-center gap-2.5 sidebar-center-collapsed">
+          <div class="w-9 h-9 rounded-lg brand-bg text-white font-bold flex items-center justify-center text-sm shrink-0" id="sidebar-user-avatar">AD</div>
+          <div class="min-w-0 flex-1 sidebar-hide-collapsed">
+            <p id="sidebar-user-name" class="text-xs font-bold text-white truncate">Chief Larhall</p>
+            <p id="sidebar-user-role" class="text-[11px] text-amber-400 truncate">Admin / CEO</p>
+          </div>
+          <button onclick="logoutUser()" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-700 transition shrink-0" title="Switch User / Lock">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+        <div class="text-[11px] text-slate-400 flex items-center justify-between px-1 sidebar-hide-collapsed">
+          <span>Support: 08062324022</span>
+          <button onclick="closeSidebarDrawer(); showLockScreen(true)" class="text-amber-400 hover:underline font-semibold">License</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="main-wrap">
+      <!-- TRIAL / DEMO BANNER -->
+      <div id="trial-banner" class="bg-amber-950 text-amber-100 px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-amber-800/60">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] uppercase" id="banner-license-tag">DEMO TRIAL</span>
+          <span id="banner-trial-text">29 days remaining • Sample data loaded for evaluation.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="banner-setup-btn" onclick="openOnboardingModal(false)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] transition flex items-center gap-1">
+            <i class="fa-solid fa-user-tie"></i> Client &amp; CEO Setup
+          </button>
+          <button id="banner-erase-demo-btn" onclick="confirmEraseDemoData()" class="px-2.5 py-1 rounded-lg bg-red-600/90 hover:bg-red-600 text-white font-semibold text-[11px] transition flex items-center gap-1">
+            <i class="fa-solid fa-broom"></i> 1-Click Erase Demo
+          </button>
+          <button onclick="showLockScreen(true)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-semibold text-[11px] transition">
+            Activate License
+          </button>
+        </div>
+      </div>
+
+      <!-- TOP HEADER BAR -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="openSidebarDrawer()" class="lg:hidden w-9 h-9 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center shrink-0" title="Open Navigation Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div id="mobile-logo" class="lg:hidden w-9 h-9 rounded-xl brand-bg text-white flex items-center justify-center shrink-0 overflow-hidden">
+            <i class="fa-solid fa-champagne-glasses"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Executive Dashboard</h1>
+            <p id="page-subtitle" class="text-xs text-slate-500 truncate hidden sm:block">Real-time event operations, culinary production &amp; financial overview</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="header-ceo-pill" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs">
+            <i class="fa-solid fa-crown brand-text"></i>
+            <span id="header-ceo-label" class="font-bold text-slate-800 truncate max-w-[190px]">CEO: Chief Adewale Larhall</span>
+          </div>
+          <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="hidden px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition items-center gap-1.5">
+            <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Install App</span>
+          </button>
+          <button onclick="openQuickActionModal()" class="px-3 py-2 rounded-xl brand-bg brand-bg-hover text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> <span>Quick Create</span>
+          </button>
+          <button onclick="logoutUser()" class="lg:hidden w-9 h-9 rounded-xl border border-slate-200 text-slate-600 flex items-center justify-center hover:bg-slate-50" title="Switch User">
+            <i class="fa-solid fa-user-lock"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN DYNAMIC VIEWPORT -->
+      <main id="main-content" class="content-area flex-1 max-w-7xl mx-auto space-y-6"></main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav id="mobile-bottom-nav" class="bottom-nav fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 items-center justify-around px-1 py-1.5 shadow-[0_-4px_15px_rgba(0,0,0,0.05)]"></nav>
+  </div>
+
+  <!-- MOBILE MORE DRAWER -->
+  <div id="mobile-more-drawer" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[7500] hidden items-end">
+    <div class="bg-white w-full rounded-t-3xl p-5 pb-8 space-y-4 animate-fade">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <p class="font-bold text-slate-900" id="drawer-user-name">User</p>
+          <p class="text-xs text-slate-500" id="drawer-user-role">Role</p>
+        </div>
+        <button onclick="closeMobileDrawer()" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="mobile-drawer-links" class="grid grid-cols-2 gap-2.5"></div>
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <span>Vendor Support: <b>08062324022</b></span>
+        <button onclick="closeMobileDrawer(); showLockScreen(true)" class="brand-text font-bold">Activate License</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ==========================================================================
+   1. CRYPTOGRAPHIC LICENSE VERIFICATION ENGINE (KEYGEN FULLY DETACHED)
+   ========================================================================== */
+const APP_STORAGE_KEY = 'larhall_event_pro_v1_state';
+const VENDOR_SECRET_SALT = 'LARHALL_EVENT_BANQUET_PRO_V1_2026_08062324022';
+const TRIAL_DURATION_DAYS = 30;
+
+// Matches standalone Vendor KeyGen algorithm (LEPK-XXXX-XXXX-XXXX)
+function computeActivationKey(installId, tier) {
+  const cleanId = String(installId || '').trim().toUpperCase();
+  const cleanTier = String(tier || '1Y').trim().toUpperCase();
+  const payload = `${VENDOR_SECRET_SALT}::${cleanId}::${cleanTier}`;
+
+  let h1 = 0x811c9dc5;
+  let h2 = 0x1b873593;
+  let h3 = 0x5bd1e995;
+
+  for (let i = 0; i < payload.length; i++) {
+    const ch = payload.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193);
+
+    h2 = ((h2 << 5) + h2) ^ ch;
+    h2 = Math.imul(h2, 0x85ebca6b);
+
+    h3 ^= (ch + i * 17);
+    h3 = Math.imul(h3, 0xc2b2ae35);
+  }
+
+  h1 ^= h1 >>> 16; h1 = Math.imul(h1, 0x85ebca6b); h1 ^= h1 >>> 13;
+  h2 ^= h2 >>> 16; h2 = Math.imul(h2, 0xc2b2ae35); h2 ^= h2 >>> 13;
+  h3 ^= h3 >>> 16; h3 = Math.imul(h3, 0x27d4eb2f); h3 ^= h3 >>> 15;
+
+  const seg1 = (h1 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+  const seg2 = (h2 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+  const seg3 = (h3 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+
+  return `LEPK-${seg1}-${seg2}-${seg3}`;
+}
+
+function generateInstallationId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const rand4 = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  return `LEP-${rand4()}-${rand4()}`;
+}
+
+function verifyLicenseKey(installId, key) {
+  const normalized = String(key || '').trim().toUpperCase();
+  const plans = [
+    { code: '1Y', days: 365, label: '1-Year Commercial License' },
+    { code: '2Y', days: 730, label: '2-Year Commercial License' },
+    { code: 'LIFE', days: 36500, label: 'Lifetime Perpetual Enterprise License' }
+  ];
+  for (const plan of plans) {
+    if (computeActivationKey(installId, plan.code) === normalized) {
+      return { valid: true, plan };
+    }
+  }
+  return { valid: false };
+}
+
+/* ==========================================================================
+   2. DEFAULT STATE, RBAC ROLES & REALISTIC NIGERIAN DEMO DATA
+   ========================================================================== */
+const ROLE_PERMISSIONS = {
+  ADMIN: {
+    label: 'Admin / CEO',
+    tabs: ['dashboard', 'events', 'catering', 'inventory', 'staff', 'finance', 'reports', 'settings'],
+    canSeeMargins: true,
+    canApprovePayments: true,
+    canManageUsers: true,
+    canDeleteRecords: true
+  },
+  COORDINATOR: {
+    label: 'Event Coordinator',
+    tabs: ['dashboard', 'events', 'catering', 'staff', 'reports'],
+    canSeeMargins: false,
+    canApprovePayments: false,
+    canManageUsers: false,
+    canDeleteRecords: false
+  },
+  CHEF: {
+    label: 'Head Chef / Kitchen',
+    tabs: ['dashboard', 'catering', 'inventory'],
+    canSeeMargins: false,
+    canApprovePayments: false,
+    canManageUsers: false,
+    canDeleteRecords: false
+  },
+  STORE: {
+    label: 'Store & Rentals Officer',
+    tabs: ['dashboard', 'inventory', 'events'],
+    canSeeMargins: false,
+    canApprovePayments: false,
+    canManageUsers: false,
+    canDeleteRecords: false
+  },
+  ACCOUNTANT: {
+    label: 'Accountant / Cashier',
+    tabs: ['dashboard', 'finance', 'events', 'reports'],
+    canSeeMargins: true,
+    canApprovePayments: false,
+    canManageUsers: false,
+    canDeleteRecords: false
+  }
+};
+
+function createDemoState() {
+  const now = Date.now();
+  const dayMs = 86400000;
+  const isoDateOffset = (days) => new Date(now + days * dayMs).toISOString().split('T')[0];
+
+  return {
+    license: {
+      installId: generateInstallationId(),
+      trialStart: now,
+      isActivated: false,
+      licenseKey: '',
+      planLabel: '30-Day Demo Trial',
+      expiresAt: now + TRIAL_DURATION_DAYS * dayMs
+    },
+    onboardingCompleted: false,
+    branding: {
+      companyName: 'Larhall Event & Banquet Pro',
+      motto: 'Bespoke Event Architecture & Culinary Excellence',
+      address: 'Plot 14, Admiralty Way, Lekki Phase 1, Lagos',
+      phone: '08062324022',
+      email: 'bookings@larhallevents.ng',
+      ceoName: 'Chief Adewale Larhall',
+      ceoTitle: 'CEO / Managing Director',
+      ceoPhone: '08062324022',
+      ceoEmail: 'ceo@larhallevents.ng',
+      accentColor: '#b45309',
+      vatRate: 7.5,
+      serviceChargeRate: 10,
+      logoDataUrl: ''
+    },
+    isDemoMode: true,
+    currentUserId: 'u_admin',
+    users: [
+      { id: 'u_admin', name: 'Chief Adewale Larhall', title: 'CEO / Managing Director', phone: '08062324022', email: 'ceo@larhallevents.ng', username: 'admin', pin: '1234', role: 'ADMIN', active: true },
+      { id: 'u2', name: 'Zainab Balogun', title: 'Senior Event Coordinator', phone: '08023411223', email: 'zainab@larhallevents.ng', username: 'zainab', pin: '2222', role: 'COORDINATOR', active: true },
+      { id: 'u3', name: 'Chef Emeka Okafor', title: 'Executive Head Chef', phone: '08034522334', email: 'chef@larhallevents.ng', username: 'chef', pin: '3333', role: 'CHEF', active: true },
+      { id: 'u4', name: 'Tunde Bakare', title: 'Store & Rentals Officer', phone: '08045633445', email: 'store@larhallevents.ng', username: 'store', pin: '4444', role: 'STORE', active: true },
+      { id: 'u5', name: 'Chioma Nwosu', title: 'Accountant / Cashier', phone: '08056744556', email: 'accounts@larhallevents.ng', username: 'accounts', pin: '5555', role: 'ACCOUNTANT', active: true }
+    ],
+    events: [
+      {
+        id: 'EVT-1001',
+        title: 'Adebayo & Chidinma Royal Wedding Reception',
+        clientName: 'Dr. & Mrs. Adebayo',
+        clientPhone: '08033112244',
+        eventType: 'Wedding',
+        eventDate: isoDateOffset(4),
+        venue: 'Landmark Event Centre, Victoria Island, Lagos',
+        guests: 450,
+        status: 'Confirmed',
+        cateringPackageId: 'PKG-1',
+        selectedMenuIds: ['MNU-1', 'MNU-2', 'MNU-3', 'MNU-4', 'MNU-6'],
+        kitchenStatus: 'Prepping',
+        decorCharge: 1200000,
+        rentalsCharge: 450000,
+        logisticsCharge: 180000,
+        vendors: [
+          { role: 'MC / Compere', name: 'MC Pashun', fee: 250000, paid: true },
+          { role: 'DJ & Sound', name: 'DJ SpinMaster Sound', fee: 300000, paid: true },
+          { role: 'Event Security', name: 'K9 Bouncers Squad (8 Men)', fee: 160000, paid: false }
+        ],
+        checklist: [
+          { id: 'c1', time: '09:00 AM', task: 'Hall marquee draping & Chiavari chairs setup', done: true },
+          { id: 'c2', time: '12:00 PM', task: 'Chafing dishes & buffet station sanitization', done: true },
+          { id: 'c3', time: '02:00 PM', task: 'Small chops & mocktail welcome cocktail service', done: false },
+          { id: 'c4', time: '04:00 PM', task: 'Main buffet line open (VIP & General)', done: false }
+        ],
+        rentalAllocations: [
+          { itemId: 'INV-R1', qty: 45, returned: 0, damaged: 0 },
+          { itemId: 'INV-R2', qty: 450, returned: 0, damaged: 0 },
+          { itemId: 'INV-R3', qty: 500, returned: 0, damaged: 0 }
+        ],
+        assignedStaffIds: ['STF-1', 'STF-2', 'STF-3', 'STF-4'],
+        notes: 'Bride requested separate vegan/gluten-free VIP table for 15 guests.'
+      },
+      {
+        id: 'EVT-1002',
+        title: 'Zenith-Tech Annual General Meeting & Gala',
+        clientName: 'Zenith-Tech Nigeria Plc',
+        clientPhone: '08129988776',
+        eventType: 'Corporate',
+        eventDate: isoDateOffset(11),
+        venue: 'Eko Convention Centre, Lagos',
+        guests: 250,
+        status: 'Confirmed',
+        cateringPackageId: 'PKG-2',
+        selectedMenuIds: ['MNU-1', 'MNU-4', 'MNU-5', 'MNU-6'],
+        kitchenStatus: 'Scheduled',
+        decorCharge: 650000,
+        rentalsCharge: 220000,
+        logisticsCharge: 120000,
+        vendors: [
+          { role: 'LED Screen & AV', name: 'ProVision Media', fee: 420000, paid: true }
+        ],
+        checklist: [
+          { id: 'c1', time: '08:00 AM', task: 'Tea/Coffee breakfast station setup', done: false },
+          { id: 'c2', time: '01:00 PM', task: 'Executive plated lunch service', done: false }
+        ],
+        rentalAllocations: [
+          { itemId: 'INV-R1', qty: 25, returned: 0, damaged: 0 },
+          { itemId: 'INV-R3', qty: 280, returned: 0, damaged: 0 }
+        ],
+        assignedStaffIds: ['STF-1', 'STF-3'],
+        notes: 'Corporate invoice requires TIN and stamped delivery note.'
+      },
+      {
+        id: 'EVT-1003',
+        title: 'Chief Mrs. Kemi Olowu 60th Diamond Jubilee',
+        clientName: 'Barr. Kunle Olowu',
+        clientPhone: '08055443322',
+        eventType: 'Birthday',
+        eventDate: isoDateOffset(-5),
+        venue: 'Civic Centre, Ozumba Mbadiwe, Lagos',
+        guests: 300,
+        status: 'Completed',
+        cateringPackageId: 'PKG-1',
+        selectedMenuIds: ['MNU-1', 'MNU-2', 'MNU-3', 'MNU-5'],
+        kitchenStatus: 'Served',
+        decorCharge: 900000,
+        rentalsCharge: 310000,
+        logisticsCharge: 150000,
+        vendors: [
+          { role: 'Live Band', name: 'Eko Melody Live Band', fee: 500000, paid: true }
+        ],
+        checklist: [
+          { id: 'c1', time: '01:00 PM', task: 'Full hall setup & floral centerpieces', done: true },
+          { id: 'c2', time: '07:00 PM', task: 'Post-event rental reconciliation', done: true }
+        ],
+        rentalAllocations: [
+          { itemId: 'INV-R1', qty: 30, returned: 30, damaged: 0 },
+          { itemId: 'INV-R2', qty: 300, returned: 298, damaged: 2 }
+        ],
+        assignedStaffIds: ['STF-1', 'STF-2', 'STF-4'],
+        notes: '2 Chiavari chair cushions damaged; billed to security deposit.'
+      }
+    ],
+    menuItems: [
+      { id: 'MNU-1', name: 'Smoky Party Jollof & Special Fried Rice Combo', category: 'Main Course', costPerPlate: 2400, pricePerPlate: 4500, prepNotes: '0.22kg Basmati/Long grain + assorted spices per guest', ingredientKey: 'INV-F1', qtyPerGuest: 0.22 },
+      { id: 'MNU-2', name: 'Pounded Yam / Amala with Egusi & Ewedu + Assorted Meat', category: 'Swallow & Native', costPerPlate: 2800, pricePerPlate: 5200, prepNotes: '1 wrap swallow + 2 beef + 1 shaki + assorted soup', ingredientKey: 'INV-F2', qtyPerGuest: 0.15 },
+      { id: 'MNU-3', name: 'Peppered Jumbo Turkey & Grilled Croaker Fish', category: 'Protein & Grills', costPerPlate: 3100, pricePerPlate: 5500, prepNotes: 'Marinate 12hrs prior; charcoal finish on-site', ingredientKey: 'INV-F3', qtyPerGuest: 0.35 },
+      { id: 'MNU-4', name: 'Deluxe Small Chops Platter (Samosa, Spring Roll, Puff-Puff, Gizzard)', category: 'Appetizers', costPerPlate: 1200, pricePerPlate: 2500, prepNotes: '6 pieces per guest served hot in cocktail cones', ingredientKey: 'INV-F4', qtyPerGuest: 0.12 },
+      { id: 'MNU-5', name: 'Chapman, Fresh Pineapple-Ginger & Chapman Cocktail Bar', category: 'Drinks & Mocktails', costPerPlate: 900, pricePerPlate: 2000, prepNotes: 'Chilled dispensers with ice cubes & garnish', ingredientKey: 'INV-F5', qtyPerGuest: 0.25 },
+      { id: 'MNU-6', name: 'Red Velvet Cake Slice & Vanilla Ice Cream Parfait', category: 'Desserts', costPerPlate: 1100, pricePerPlate: 2200, prepNotes: 'Keep frozen until 30 mins before dessert call', ingredientKey: 'INV-F4', qtyPerGuest: 0.08 }
+    ],
+    inventory: [
+      { id: 'INV-F1', name: 'Premium Parboiled Rice (50kg Bag Units)', type: 'Food Stock', unit: 'kg', stock: 420, reorderLevel: 150, unitCost: 1650 },
+      { id: 'INV-F2', name: 'Melon Seeds (Egusi) & Yam Flour', type: 'Food Stock', unit: 'kg', stock: 95, reorderLevel: 60, unitCost: 3200 },
+      { id: 'INV-F3', name: 'Frozen Whole Turkey & Croaker Carton', type: 'Food Stock', unit: 'kg', stock: 180, reorderLevel: 100, unitCost: 4800 },
+      { id: 'INV-F4', name: 'Golden Penny Flour & Vegetable Oil', type: 'Food Stock', unit: 'kg', stock: 140, reorderLevel: 50, unitCost: 1900 },
+      { id: 'INV-F5', name: 'Chapman Syrup, Bitters & Fruit Concentrates', type: 'Food Stock', unit: 'Liters', stock: 42, reorderLevel: 50, unitCost: 2500 },
+      { id: 'INV-R1', name: 'Gold Stainless Roll-Top Chafing Dish (9L)', type: 'Rental Asset', unit: 'pcs', stock: 85, reorderLevel: 20, unitCost: 45000 },
+      { id: 'INV-R2', name: 'Royal Gold Chiavari Banquet Chairs', type: 'Rental Asset', unit: 'pcs', stock: 600, reorderLevel: 100, unitCost: 18000 },
+      { id: 'INV-R3', name: 'Porcelain Dinner Plates & Gold Cutlery Sets', type: 'Rental Asset', unit: 'sets', stock: 850, reorderLevel: 200, unitCost: 3500 },
+      { id: 'INV-R4', name: '100-Seater Transparent Marquee Canopy', type: 'Rental Asset', unit: 'units', stock: 6, reorderLevel: 2, unitCost: 850000 }
+    ],
+    staff: [
+      { id: 'STF-1', name: 'Chef Emeka Okafor', role: 'Executive Head Chef', phone: '08023456781', shiftRate: 35000, status: 'Active' },
+      { id: 'STF-2', name: 'Blessing Eze', role: 'Banquet Captain / Lead Server', phone: '08098765432', shiftRate: 15000, status: 'Active' },
+      { id: 'STF-3', name: 'Seyi Adeyemi', role: 'Mixologist & Cocktail Lead', phone: '08145678901', shiftRate: 18000, status: 'Active' },
+      { id: 'STF-4', name: 'Musa Ibrahim', role: 'Logistics & Chafing Supervisor', phone: '07034567890', shiftRate: 12000, status: 'Active' },
+      { id: 'STF-5', name: 'Casual Waiters Brigade (Pool of 12)', role: 'Event Servers', phone: '08011223344', shiftRate: 8000, status: 'Active' }
+    ],
+    payments: [
+      { id: 'PAY-501', eventId: 'EVT-1001', date: isoDateOffset(-10), amount: 6500000, method: 'Bank Transfer (GTBank)', reference: 'GTB-994821', status: 'Approved', recordedBy: 'Chioma Nwosu', approvedBy: 'Chief Adewale Larhall' },
+      { id: 'PAY-502', eventId: 'EVT-1001', date: isoDateOffset(-1), amount: 2500000, method: 'Bank Transfer (Zenith)', reference: 'ZEN-441209', status: 'Pending Approval', recordedBy: 'Chioma Nwosu', approvedBy: '' },
+      { id: 'PAY-503', eventId: 'EVT-1002', date: isoDateOffset(-4), amount: 3000000, method: 'Corporate Cheque', reference: 'CHQ-00812', status: 'Approved', recordedBy: 'Chioma Nwosu', approvedBy: 'Chief Adewale Larhall' },
+      { id: 'PAY-504', eventId: 'EVT-1003', date: isoDateOffset(-6), amount: 6850000, method: 'Bank Transfer (GTBank)', reference: 'GTB-771234', status: 'Approved', recordedBy: 'Chioma Nwosu', approvedBy: 'Chief Adewale Larhall' }
+    ],
+    expenses: [
+      { id: 'EXP-301', eventId: 'EVT-1001', date: isoDateOffset(-2), category: 'Market & Fresh Produce', description: 'Mile 12 bulk tomatoes, peppers, turkey & croaker deposit', amount: 1450000, paidTo: 'Alhaji Garba Agro Supplies' },
+      { id: 'EXP-302', eventId: 'EVT-1001', date: isoDateOffset(-1), category: 'Diesel & Logistics', description: '2x Cooling vans & 40kVA generator diesel', amount: 240000, paidTo: 'TotalEnergies Lekki' },
+      { id: 'EXP-303', eventId: 'EVT-1003', date: isoDateOffset(-5), category: 'Market & Fresh Produce', description: 'Full catering ingredients & drinks for Olowu 60th', amount: 2100000, paidTo: 'Mile 12 & Eko Market' },
+      { id: 'EXP-304', eventId: 'EVT-1003', date: isoDateOffset(-5), category: 'Casual Staff Wages', description: '20 waiters, cleaners & security shift payout', amount: 320000, paidTo: 'Banquet Captain' }
+    ],
+    auditLogs: [
+      { id: 'AUD-1', time: new Date(now - 3600000 * 5).toISOString(), user: 'Chief Adewale Larhall', role: 'ADMIN', action: 'System Initialized with 30-Day Commercial Trial & Sample Dataset' },
+      { id: 'AUD-2', time: new Date(now - 3600000 * 2).toISOString(), user: 'Chioma Nwosu', role: 'ACCOUNTANT', action: 'Logged installment deposit of ₦2,500,000 for EVT-1001 (Awaiting Admin Approval)' }
+    ]
+  };
+}
+
+let state = loadState();
+let currentTab = 'dashboard';
+let deferredPwaPrompt = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(APP_STORAGE_KEY);
+    if (!raw) {
+      const fresh = createDemoState();
+      localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+    const parsed = JSON.parse(raw);
+    // Migrate legacy primary admin ID 'u1' to 'u_admin' seamlessly
+    if (Array.isArray(parsed.users)) {
+      const legacyAdmin = parsed.users.find(u => u.id === 'u1');
+      if (legacyAdmin) legacyAdmin.id = 'u_admin';
+      if (parsed.currentUserId === 'u1') parsed.currentUserId = 'u_admin';
+    }
+    if (typeof parsed.onboardingCompleted !== 'boolean') {
+      parsed.onboardingCompleted = false;
+    }
+    return parsed;
+  } catch (e) {
+    const fallback = createDemoState();
+    return fallback;
+  }
+}
+
+function getPrimaryAdminUser() {
+  return state.users.find(u => u.id === 'u_admin') || state.users.find(u => u.role === 'ADMIN') || state.users[0];
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast('Storage quota warning: Unable to persist data locally.', 'error');
+  }
+}
+
+function logAudit(action) {
+  const user = getCurrentUser();
+  state.auditLogs.unshift({
+    id: 'AUD-' + Date.now().toString(36).toUpperCase(),
+    time: new Date().toISOString(),
+    user: user ? user.name : 'System',
+    role: user ? user.role : 'SYSTEM',
+    action
+  });
+  if (state.auditLogs.length > 200) state.auditLogs.length = 200;
+  saveState();
+}
+
+/* ==========================================================================
+   3. FINANCIAL & EVENT CALCULATION HELPERS (NIGERIAN NAIRA ₦)
+   ========================================================================== */
+function formatNaira(amount) {
+  const num = Number(amount) || 0;
+  return '₦' + num.toLocaleString('en-NG', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+function computeEventFinancials(evt) {
+  const selectedMenus = state.menuItems.filter(m => (evt.selectedMenuIds || []).includes(m.id));
+  const menuPricePerPlate = selectedMenus.reduce((sum, m) => sum + Number(m.pricePerPlate || 0), 0);
+  const menuCostPerPlate = selectedMenus.reduce((sum, m) => sum + Number(m.costPerPlate || 0), 0);
+
+  const guests = Number(evt.guests) || 0;
+  const cateringRevenue = menuPricePerPlate * guests;
+  const estimatedFoodCost = menuCostPerPlate * guests;
+
+  const decor = Number(evt.decorCharge) || 0;
+  const rentals = Number(evt.rentalsCharge) || 0;
+  const logistics = Number(evt.logisticsCharge) || 0;
+
+  const subtotal = cateringRevenue + decor + rentals + logistics;
+  const serviceCharge = Math.round(subtotal * ((Number(state.branding.serviceChargeRate) || 0) / 100));
+  const vat = Math.round(subtotal * ((Number(state.branding.vatRate) || 0) / 100));
+  const grandTotal = subtotal + serviceCharge + vat;
+
+  const approvedPaid = state.payments
+    .filter(p => p.eventId === evt.id && p.status === 'Approved')
+    .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+  const pendingPaid = state.payments
+    .filter(p => p.eventId === evt.id && p.status !== 'Approved')
+    .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+  const recordedExpenses = state.expenses
+    .filter(e => e.eventId === evt.id)
+    .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+  const vendorCommitments = (evt.vendors || []).reduce((sum, v) => sum + Number(v.fee || 0), 0);
+  const staffCost = (evt.assignedStaffIds || []).reduce((sum, sid) => {
+    const st = state.staff.find(s => s.id === sid);
+    return sum + (st ? Number(st.shiftRate || 0) : 0);
+  }, 0);
+
+  const totalDirectCost = Math.max(recordedExpenses, estimatedFoodCost) + vendorCommitments + staffCost;
+  const netProfit = grandTotal - totalDirectCost;
+  const balanceDue = Math.max(0, grandTotal - approvedPaid);
+
+  return {
+    selectedMenus,
+    menuPricePerPlate,
+    menuCostPerPlate,
+    cateringRevenue,
+    estimatedFoodCost,
+    subtotal,
+    serviceCharge,
+    vat,
+    grandTotal,
+    approvedPaid,
+    pendingPaid,
+    balanceDue,
+    recordedExpenses,
+    vendorCommitments,
+    staffCost,
+    totalDirectCost,
+    netProfit
+  };
+}
+
+/* ==========================================================================
+   4. PWA MANIFEST, SERVICE WORKER & THEME ENGINE
+   ========================================================================== */
+function initPwaAndTheme() {
+  applyBrandingTheme();
+
+  // Dynamic Web App Manifest via Blob URL
+  const manifest = {
+    name: state.branding.companyName || 'Larhall Event & Banquet Pro',
+    short_name: 'Larhall Pro',
+    description: 'Commercial Event Planning & Catering Management System',
+    start_url: '.',
+    display: 'standalone',
+    background_color: '#0f172a',
+    theme_color: state.branding.accentColor || '#b45309',
+    icons: [
+      {
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23b45309'/%3E%3Ctext x='96' y='125' font-size='96' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EL%3C/text%3E%3C/svg%3E",
+        sizes: '192x192',
+        type: 'image/svg+xml'
+      }
+    ]
+  };
+  const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const manifestUrl = URL.createObjectURL(manifestBlob);
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = manifestUrl;
+  document.head.appendChild(link);
+
+  // Offline Service Worker via Blob URL
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    const swCode = `
+      const CACHE = 'larhall-pro-v1';
+      self.addEventListener('install', e => { self.skipWaiting(); });
+      self.addEventListener('activate', e => { e.waitUntil(clients.claim()); });
+      self.addEventListener('fetch', e => {
+        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+      });
+    `;
+    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+    const btn = document.getElementById('pwa-install-btn');
+    if (btn) {
+      btn.classList.remove('hidden');
+      btn.classList.add('flex');
+    }
+  });
+}
+
+function triggerPwaInstall() {
+  if (!deferredPwaPrompt) {
+    showToast('Use your browser menu ("Add to Home Screen" or "Install App") to install.', 'info');
+    return;
+  }
+  deferredPwaPrompt.prompt();
+  deferredPwaPrompt.userChoice.then(() => {
+    deferredPwaPrompt = null;
+    document.getElementById('pwa-install-btn').classList.add('hidden');
+  });
+}
+
+function applyBrandingTheme() {
+  const color = state.branding.accentColor || '#b45309';
+  document.documentElement.style.setProperty('--brand-primary', color);
+  document.documentElement.style.setProperty('--brand-primary-dark', color);
+  document.documentElement.style.setProperty('--brand-primary-light', color + '18');
+
+  const name = state.branding.companyName || 'Larhall Event & Banquet Pro';
+  const motto = state.branding.motto || 'Event Architecture & Culinary Excellence';
+  ['login-brand-name', 'sidebar-brand-name'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = name;
+  });
+  const mottoEl = document.getElementById('login-brand-motto');
+  if (mottoEl) mottoEl.textContent = motto;
+
+  const adminUser = getPrimaryAdminUser();
+  const ceoName = state.branding.ceoName || (adminUser ? adminUser.name : 'CEO / Admin');
+  const ceoTitle = state.branding.ceoTitle || (adminUser && adminUser.title ? adminUser.title : 'CEO / Managing Director');
+  const headerCeoLabel = document.getElementById('header-ceo-label');
+  if (headerCeoLabel) {
+    headerCeoLabel.textContent = `${ceoTitle.split('/')[0].trim()}: ${ceoName}`;
+  }
+
+  const logoHtml = state.branding.logoDataUrl
+    ? `<img src="${state.branding.logoDataUrl}" alt="Logo" class="w-full h-full object-cover" />`
+    : `<i class="fa-solid fa-champagne-glasses"></i>`;
+  ['login-logo-box', 'sidebar-logo', 'mobile-logo'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = logoHtml;
+  });
+}
+
+/* ==========================================================================
+   5. LICENSE ENFORCEMENT & 1-CLICK DEMO ERASURE
+   ========================================================================== */
+function getLicenseStatus() {
+  const now = Date.now();
+  const lic = state.license;
+  const msLeft = (lic.expiresAt || 0) - now;
+  const daysLeft = Math.max(0, Math.ceil(msLeft / 86400000));
+  const isExpired = msLeft <= 0;
+  return {
+    isActivated: lic.isActivated,
+    isExpired,
+    daysLeft,
+    planLabel: lic.planLabel || '30-Day Demo Trial',
+    installId: lic.installId
+  };
+}
+
+function checkLicenseGate() {
+  const status = getLicenseStatus();
+  document.getElementById('lock-install-id').textContent = status.installId;
+
+  const bannerTag = document.getElementById('banner-license-tag');
+  const bannerText = document.getElementById('banner-trial-text');
+  const loginBadge = document.getElementById('login-license-badge');
+  const eraseBtn = document.getElementById('banner-erase-demo-btn');
+
+  if (eraseBtn) {
+    eraseBtn.style.display = state.isDemoMode ? 'inline-flex' : 'none';
+  }
+  const setupBtn = document.getElementById('banner-setup-btn');
+  if (setupBtn) {
+    setupBtn.style.display = !state.onboardingCompleted ? 'inline-flex' : 'none';
+  }
+
+  if (status.isActivated && !status.isExpired) {
+    bannerTag.textContent = 'LICENSED PRO';
+    bannerTag.className = 'px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold text-[10px] uppercase';
+    bannerText.textContent = `${status.planLabel} • ${status.daysLeft > 3000 ? 'Lifetime Validity' : status.daysLeft + ' days remaining'} • ID: ${status.installId}`;
+    if (loginBadge) {
+      loginBadge.textContent = status.planLabel;
+      loginBadge.className = 'font-semibold text-emerald-700';
+    }
+    if (!state.isDemoMode && state.onboardingCompleted) {
+      document.getElementById('trial-banner').classList.add('hidden');
+    } else {
+      document.getElementById('trial-banner').classList.remove('hidden');
+    }
+  } else {
+    document.getElementById('trial-banner').classList.remove('hidden');
+    bannerTag.textContent = status.isExpired ? 'TRIAL EXPIRED' : 'DEMO TRIAL';
+    bannerText.textContent = status.isExpired
+      ? 'Evaluation period ended. Activation required.'
+      : `${status.daysLeft} day(s) remaining in free trial • ${state.isDemoMode ? 'Demo sample data active' : 'Clean production workspace'}`;
+    if (loginBadge) loginBadge.textContent = `${status.daysLeft} Days Trial Left`;
+  }
+
+  if (status.isExpired && !status.isActivated) {
+    showLockScreen(false);
+    return false;
+  }
+  return true;
+}
+
+function showLockScreen(allowReturn) {
+  const status = getLicenseStatus();
+  document.getElementById('lock-install-id').textContent = status.installId;
+  const pill = document.getElementById('lock-status-pill');
+  const returnBtn = document.getElementById('lock-return-btn');
+
+  if (status.isActivated && !status.isExpired) {
+    pill.textContent = 'ACTIVE COMMERCIAL LICENSE';
+    pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+  } else if (!status.isExpired) {
+    pill.textContent = `TRIAL: ${status.daysLeft} DAYS LEFT`;
+    pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+  } else {
+    pill.textContent = 'TRIAL EXPIRED — LOCKED';
+    pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/30';
+  }
+
+  if (allowReturn && !status.isExpired) {
+    returnBtn.classList.remove('hidden');
+  } else {
+    returnBtn.classList.add('hidden');
+  }
+  document.getElementById('lock-screen').classList.remove('hidden');
+}
+
+function hideLockScreen() {
+  if (getLicenseStatus().isExpired) return;
+  document.getElementById('lock-screen').classList.add('hidden');
+}
+
+function copyInstallId() {
+  const id = state.license.installId;
+  const ta = document.createElement('textarea');
+  ta.value = id;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  showToast(`Installation ID (${id}) copied! Send to 08062324022 for activation.`, 'success');
+}
+
+function activateLicenseFromInput() {
+  const input = document.getElementById('license-key-input').value.trim().toUpperCase();
+  if (!input) {
+    showToast('Please enter a commercial license key.', 'error');
+    return;
+  }
+  const result = verifyLicenseKey(state.license.installId, input);
+  if (!result.valid) {
+    showToast('Invalid License Key for this Installation ID. Contact 08062324022.', 'error');
+    return;
+  }
+  state.license.isActivated = true;
+  state.license.licenseKey = input;
+  state.license.planLabel = result.plan.label;
+  state.license.expiresAt = Date.now() + result.plan.days * 86400000;
+  saveState();
+  logAudit(`Commercial License Activated: ${result.plan.label}`);
+  document.getElementById('lock-screen').classList.add('hidden');
+  checkLicenseGate();
+  showToast(`Activated! ${result.plan.label} unlocked.`, 'success');
+}
+
+// 1-Click Demo Data Erasure (Preserves Admin account, Branding & License)
+function confirmEraseDemoData() {
+  const user = getCurrentUser();
+  if (user && user.role !== 'ADMIN') {
+    showToast('Only Admin / CEO can erase demo data.', 'error');
+    return;
+  }
+  openConfirmDialog({
+    title: '1-Click Erase All Demo Data?',
+    message: 'This will permanently wipe all sample events, menus, inventory, staff, invoices, payments, and expenses so you can onboard live client data cleanly. Your Admin login, Company Branding, and License remain intact.',
+    okText: 'Yes, Wipe Demo Data',
+    onConfirm: () => {
+      state.events = [];
+      state.menuItems = [];
+      state.inventory = [];
+      state.staff = [];
+      state.payments = [];
+      state.expenses = [];
+      state.isDemoMode = false;
+      state.auditLogs = [{
+        id: 'AUD-' + Date.now().toString(36).toUpperCase(),
+        time: new Date().toISOString(),
+        user: user ? user.name : 'Admin',
+        role: 'ADMIN',
+        action: 'Executed 1-Click Demo Data Erasure — Clean Workspace Ready'
+      }];
+      saveState();
+      checkLicenseGate();
+      renderCurrentTab();
+      showToast('All demo records erased! Complete your Company & CEO setup next.', 'success');
+      openOnboardingModal(true);
+    }
+  });
+}
+
+function openOnboardingModal(isPostDemoWipe = false) {
+  const b = state.branding || {};
+  const admin = getPrimaryAdminUser() || {};
+
+  openModal(isPostDemoWipe ? 'Complete Live Client & CEO Onboarding' : 'Client & Main Admin / CEO Onboarding', `
+    <form onsubmit="saveOnboardingSetup(event, ${isPostDemoWipe ? 'true' : 'false'})" class="space-y-4">
+      <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+        <strong>Step 1 of 1:</strong> Configure your company identity and register the primary <strong>Admin / CEO</strong> credentials used for approvals, invoices, and master login.
+      </div>
+
+      <div class="space-y-3">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-1">Main Admin / CEO Details</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+            <input required name="ceoName" value="${escapeAttr(admin.name || b.ceoName || '')}" placeholder="e.g. Chief Adewale Larhall" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Executive Title *</label>
+            <input required name="ceoTitle" value="${escapeAttr(admin.title || b.ceoTitle || 'CEO / Managing Director')}" placeholder="CEO / Managing Director" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Direct Phone *</label>
+            <input required name="ceoPhone" value="${escapeAttr(admin.phone || b.ceoPhone || '')}" placeholder="080XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Official Email</label>
+            <input type="email" name="ceoEmail" value="${escapeAttr(admin.email || b.ceoEmail || '')}" placeholder="ceo@company.ng" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Master Username *</label>
+            <input required name="ceoUsername" value="${escapeAttr(admin.username || 'admin')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Master PIN (4–6 Digits) *</label>
+            <input required name="ceoPin" value="${escapeAttr(admin.pin || '1234')}" minlength="4" maxlength="6" pattern="[0-9]{4,6}" inputmode="numeric" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-1">Company &amp; White-Label Branding</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Company / Brand Name *</label>
+            <input required name="companyName" value="${escapeAttr(b.companyName || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Bookings Phone *</label>
+            <input required name="phone" value="${escapeAttr(b.phone || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tagline / Motto</label>
+            <input name="motto" value="${escapeAttr(b.motto || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Head Office / Kitchen Address *</label>
+            <input required name="address" value="${escapeAttr(b.address || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Brand Accent Color</label>
+            <input type="color" name="accentColor" value="${escapeAttr(b.accentColor || '#b45309')}" class="h-10 w-full rounded-xl border border-slate-300 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">VAT Rate (%)</label>
+            <input type="number" step="0.1" min="0" name="vatRate" value="${b.vatRate ?? 7.5}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50">
+          ${isPostDemoWipe ? 'Skip for Now' : 'Continue Exploring Demo First'}
+        </button>
+        <button type="submit" class="px-5 py-2.5 rounded-xl brand-bg text-white text-xs font-bold shadow-sm">
+          Save &amp; Complete Onboarding
+        </button>
+      </div>
+    </form>
+  `);
+}
+
+function saveOnboardingSetup(e, isPostDemoWipe = false) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const ceoName = fd.get('ceoName').trim();
+  const ceoTitle = fd.get('ceoTitle').trim() || 'CEO / Managing Director';
+  const ceoPhone = fd.get('ceoPhone').trim();
+  const ceoEmail = fd.get('ceoEmail').trim();
+  const ceoUsername = fd.get('ceoUsername').trim() || 'admin';
+  const ceoPin = fd.get('ceoPin').trim();
+
+  if (!/^\d{4,6}$/.test(ceoPin)) {
+    showToast('Security PIN must be 4 to 6 numeric digits.', 'error');
+    return;
+  }
+
+  const admin = getPrimaryAdminUser();
+  if (admin) {
+    admin.id = 'u_admin';
+    admin.name = ceoName;
+    admin.title = ceoTitle;
+    admin.phone = ceoPhone;
+    admin.email = ceoEmail;
+    admin.username = ceoUsername;
+    admin.pin = ceoPin;
+    admin.active = true;
+  }
+
+  state.branding = {
+    ...state.branding,
+    companyName: fd.get('companyName').trim(),
+    motto: fd.get('motto').trim(),
+    address: fd.get('address').trim(),
+    phone: fd.get('phone').trim(),
+    accentColor: fd.get('accentColor') || '#b45309',
+    vatRate: Number(fd.get('vatRate')) || 0,
+    ceoName,
+    ceoTitle,
+    ceoPhone,
+    ceoEmail
+  };
+  state.onboardingCompleted = true;
+
+  saveState();
+  applyBrandingTheme();
+  checkLicenseGate();
+  buildNavigation();
+  renderCurrentTab();
+  closeModal();
+  logAudit(`Completed ${isPostDemoWipe ? 'post-wipe ' : ''}onboarding for ${state.branding.companyName} (CEO: ${ceoName})`);
+  showToast('Company & Main Admin / CEO setup saved!', 'success');
+}
+
+function escapeAttr(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+/* ==========================================================================
+   6. MULTI-USER AUTHENTICATION & ROLE-BASED ACCESS CONTROL (RBAC)
+   ========================================================================== */
+function getCurrentUser() {
+  return state.users.find(u => u.id === state.currentUserId && u.active) || null;
+}
+
+function getUserPermissions() {
+  const user = getCurrentUser();
+  if (!user) return ROLE_PERMISSIONS.COORDINATOR;
+  return ROLE_PERMISSIONS[user.role] || ROLE_PERMISSIONS.COORDINATOR;
+}
+
+function showLoginScreen() {
+  const list = document.getElementById('login-user-list');
+  const activeUsers = state.users.filter(u => u.active);
+  if (!state.selectedLoginUserId && activeUsers.length) {
+    state.selectedLoginUserId = activeUsers[0].id;
+  }
+  list.innerHTML = activeUsers.map(u => {
+    const selected = u.id === state.selectedLoginUserId;
+    const roleLabel = ROLE_PERMISSIONS[u.role]?.label || u.role;
+    return `
+      <button type="button" onclick="selectLoginUser('${u.id}')" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between ${selected ? 'border-amber-600 bg-amber-50/80 ring-1 ring-amber-600' : 'border-slate-200 hover:bg-slate-50'}">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg ${selected ? 'brand-bg text-white' : 'bg-slate-200 text-slate-700'} font-bold text-xs flex items-center justify-center shrink-0">
+            ${u.name.split(' ').map(n => n[0]).slice(0, 2).join('')}
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-slate-900 truncate">${u.name}</p>
+            <p class="text-xs text-slate-500 truncate">${roleLabel}</p>
+          </div>
+        </div>
+        ${selected ? '<i class="fa-solid fa-circle-check brand-text"></i>' : ''}
+      </button>
+    `;
+  }).join('');
+  document.getElementById('login-pin-input').value = '';
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('app-shell').classList.add('hidden');
+}
+
+function selectLoginUser(userId) {
+  state.selectedLoginUserId = userId;
+  showLoginScreen();
+  document.getElementById('login-pin-input').focus();
+}
+
+function handleLogin() {
+  const userId = state.selectedLoginUserId;
+  const pin = document.getElementById('login-pin-input').value.trim();
+  const user = state.users.find(u => u.id === userId && u.active);
+  if (!user) {
+    showToast('Select a valid staff account.', 'error');
+    return;
+  }
+  if (user.pin !== pin) {
+    showToast('Incorrect security PIN.', 'error');
+    return;
+  }
+  state.currentUserId = user.id;
+  saveState();
+  logAudit(`User signed in (${ROLE_PERMISSIONS[user.role]?.label || user.role})`);
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+  currentTab = 'dashboard';
+  buildNavigation();
+  renderCurrentTab();
+  showToast(`Welcome back, ${user.name}!`, 'success');
+}
+
+function logoutUser() {
+  state.selectedLoginUserId = state.currentUserId;
+  state.currentUserId = null;
+  saveState();
+  showLoginScreen();
+}
+
+/* ==========================================================================
+   7. NAVIGATION & LAYOUT BUILDER (DESKTOP SIDEBAR + MOBILE BOTTOM BAR)
+   ========================================================================== */
+const NAV_ITEMS = [
+  { id: 'dashboard', label: 'Dashboard', short: 'Home', icon: 'fa-chart-pie', desc: 'Executive overview, KPIs & upcoming events' },
+  { id: 'events', label: 'Events & CRM', short: 'Events', icon: 'fa-calendar-check', desc: 'Bookings, checklists, vendors & client balances' },
+  { id: 'catering', label: 'Catering & KDS', short: 'Catering', icon: 'fa-utensils', desc: 'Menus, plate costing, scaling & kitchen prep' },
+  { id: 'inventory', label: 'Store & Rentals', short: 'Store', icon: 'fa-boxes-stacked', desc: 'Food ingredients & banquet asset dispatch/return' },
+  { id: 'staff', label: 'Staff & Waiters', short: 'Staff', icon: 'fa-users-gear', desc: 'Chefs, servers roster & shift allowances' },
+  { id: 'finance', label: 'Invoices & Ledger', short: 'Finance', icon: 'fa-file-invoice-dollar', desc: 'Client billing, deposits, approvals & expenses' },
+  { id: 'reports', label: 'Analytics & Reports', short: 'Reports', icon: 'fa-print', desc: 'A4 print-ready profitability, kitchen & audit reports' },
+  { id: 'settings', label: 'Admin & Branding', short: 'Settings', icon: 'fa-sliders', desc: 'White-label branding, RBAC users, backup & demo wipe' }
+];
+
+function buildNavigation() {
+  const user = getCurrentUser();
+  if (!user) return;
+  const perms = getUserPermissions();
+  const allowedNav = NAV_ITEMS.filter(item => perms.tabs.includes(item.id));
+  const roleDisplay = user.title ? `${user.title}` : perms.label;
+
+  // Update User Badges
+  document.getElementById('sidebar-user-name').textContent = user.name;
+  document.getElementById('sidebar-user-role').textContent = roleDisplay;
+  document.getElementById('sidebar-user-avatar').textContent = user.name.split(' ').map(n => n[0]).slice(0, 2).join('');
+  document.getElementById('drawer-user-name').textContent = user.name;
+  document.getElementById('drawer-user-role').textContent = roleDisplay;
+  // Desktop & Off-Canvas Sidebar Navigation
+  document.getElementById('desktop-nav').innerHTML = allowedNav.map(item => {
+    const active = currentTab === item.id;
+    return `
+      <button onclick="switchTab('${item.id}')" title="${item.label}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition sidebar-center-collapsed ${active ? 'brand-bg text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}">
+        <i class="fa-solid ${item.icon} w-5 text-center shrink-0"></i>
+        <span class="truncate sidebar-hide-collapsed">${item.label}</span>
+      </button>
+    `;
+  }).join('');
+
+  // Mobile Bottom Bar (Max 4 items + More Drawer)
+  const primaryMobile = allowedNav.slice(0, 4);
+  const overflowMobile = allowedNav.slice(4);
+  let mobileHtml = primaryMobile.map(item => {
+    const active = currentTab === item.id;
+    return `
+      <button onclick="switchTab('${item.id}')" class="flex-1 py-1.5 flex flex-col items-center justify-center gap-1 rounded-xl transition ${active ? 'brand-text font-bold' : 'text-slate-500'}">
+        <i class="fa-solid ${item.icon} text-base"></i>
+        <span class="text-[11px]">${item.short}</span>
+      </button>
+    `;
+  }).join('');
+
+  if (overflowMobile.length > 0) {
+    const isOverflowActive = overflowMobile.some(i => i.id === currentTab);
+    mobileHtml += `
+      <button onclick="openMobileDrawer()" class="flex-1 py-1.5 flex flex-col items-center justify-center gap-1 rounded-xl transition ${isOverflowActive ? 'brand-text font-bold' : 'text-slate-500'}">
+        <i class="fa-solid fa-grid-2 text-base fa-bars"></i>
+        <span class="text-[11px]">More</span>
+      </button>
+    `;
+    document.getElementById('mobile-drawer-links').innerHTML = overflowMobile.map(item => `
+      <button onclick="closeMobileDrawer(); switchTab('${item.id}')" class="p-3.5 rounded-2xl border ${currentTab === item.id ? 'border-amber-500 bg-amber-50 brand-text' : 'border-slate-200 text-slate-700'} flex items-center gap-3 text-left font-bold text-sm">
+        <i class="fa-solid ${item.icon} text-base"></i>
+        <span>${item.label}</span>
+      </button>
+    `).join('');
+  }
+  document.getElementById('mobile-bottom-nav').innerHTML = mobileHtml;
+}
+
+function openMobileDrawer() {
+  document.getElementById('mobile-more-drawer').classList.remove('hidden');
+  document.getElementById('mobile-more-drawer').classList.add('flex');
+}
+function closeMobileDrawer() {
+  document.getElementById('mobile-more-drawer').classList.add('hidden');
+  document.getElementById('mobile-more-drawer').classList.remove('flex');
+}
+
+function openSidebarDrawer() {
+  const sidebar = document.getElementById('app-sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  if (sidebar) sidebar.classList.add('open');
+  if (backdrop) backdrop.classList.add('open');
+}
+
+function closeSidebarDrawer() {
+  const sidebar = document.getElementById('app-sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  if (sidebar) sidebar.classList.remove('open');
+  if (backdrop) backdrop.classList.remove('open');
+}
+
+function toggleSidebarCollapse() {
+  const sidebar = document.getElementById('app-sidebar');
+  const icon = document.getElementById('sidebar-collapse-icon');
+  if (!sidebar) return;
+  sidebar.classList.toggle('collapsed');
+  if (icon) {
+    const isCollapsed = sidebar.classList.contains('collapsed');
+    icon.className = isCollapsed ? 'fa-solid fa-angles-right text-xs' : 'fa-solid fa-angles-left text-xs';
+  }
+}
+
+function switchTab(tabId) {
+  const perms = getUserPermissions();
+  if (!perms.tabs.includes(tabId)) {
+    showToast('Access Restricted: Your role does not have permission for this module.', 'error');
+    return;
+  }
+  closeSidebarDrawer();
+  closeMobileDrawer();
+  currentTab = tabId;
+  const meta = NAV_ITEMS.find(n => n.id === tabId) || NAV_ITEMS[0];
+  document.getElementById('page-title').textContent = meta.label;
+  document.getElementById('page-subtitle').textContent = meta.desc;
+  buildNavigation();
+  renderCurrentTab();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderCurrentTab() {
+  const container = document.getElementById('main-content');
+  switch (currentTab) {
+    case 'dashboard': renderDashboard(container); break;
+    case 'events': renderEvents(container); break;
+    case 'catering': renderCatering(container); break;
+    case 'inventory': renderInventory(container); break;
+    case 'staff': renderStaff(container); break;
+    case 'finance': renderFinance(container); break;
+    case 'reports': renderReports(container); break;
+    case 'settings': renderSettings(container); break;
+    default: renderDashboard(container);
+  }
+}
+
+/* ==========================================================================
+   8. MODULE 1: EXECUTIVE DASHBOARD
+   ========================================================================== */
+function renderDashboard(container) {
+  const perms = getUserPermissions();
+  const upcomingEvents = state.events
+    .filter(e => e.status !== 'Cancelled' && e.status !== 'Completed')
+    .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
+
+  let totalContractValue = 0;
+  let totalCollected = 0;
+  let totalReceivables = 0;
+  state.events.filter(e => e.status !== 'Cancelled').forEach(e => {
+    const fin = computeEventFinancials(e);
+    totalContractValue += fin.grandTotal;
+    totalCollected += fin.approvedPaid;
+    totalReceivables += fin.balanceDue;
+  });
+  const totalExpenses = state.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const lowStockItems = state.inventory.filter(i => Number(i.stock) <= Number(i.reorderLevel));
+  const pendingApprovals = state.payments.filter(p => p.status !== 'Approved');
+
+  container.innerHTML = `
+    <!-- KPI GRID -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 animate-fade">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Bookings</span>
+          <div class="w-10 h-10 rounded-xl brand-soft-bg brand-text flex items-center justify-center"><i class="fa-solid fa-calendar-days"></i></div>
+        </div>
+        <p class="text-2xl font-extrabold text-slate-900 mt-2">${upcomingEvents.length} <span class="text-xs font-medium text-slate-500">Upcoming</span></p>
+        <p class="text-xs text-slate-500 mt-1">${upcomingEvents.reduce((s, e) => s + Number(e.guests || 0), 0).toLocaleString()} total expected guests</p>
+      </div>
+
+      ${perms.canSeeMargins ? `
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Confirmed Revenue</span>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-naira-sign"></i></div>
+        </div>
+        <p class="text-2xl font-extrabold text-slate-900 mt-2">${formatNaira(totalCollected)}</p>
+        <p class="text-xs text-emerald-600 font-semibold mt-1">Out of ${formatNaira(totalContractValue)} booked</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Client Receivables</span>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+        </div>
+        <p class="text-2xl font-extrabold text-slate-900 mt-2">${formatNaira(totalReceivables)}</p>
+        <p class="text-xs text-slate-500 mt-1">Expenses logged: ${formatNaira(totalExpenses)}</p>
+      </div>
+      ` : `
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Kitchen Prep Queue</span>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-fire-burner"></i></div>
+        </div>
+        <p class="text-2xl font-extrabold text-slate-900 mt-2">${upcomingEvents.filter(e => e.kitchenStatus !== 'Served').length} <span class="text-xs font-medium text-slate-500">Orders</span></p>
+        <p class="text-xs text-slate-500 mt-1">${state.menuItems.length} active culinary dishes</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Crew Roster</span>
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-user-tie"></i></div>
+        </div>
+        <p class="text-2xl font-extrabold text-slate-900 mt-2">${state.staff.length} <span class="text-xs font-medium text-slate-500">Personnel</span></p>
+        <p class="text-xs text-slate-500 mt-1">Chefs, captains & event crew</p>
+      </div>
+      `}
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Operational Alerts</span>
+          <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center"><i class="fa-solid fa-bell"></i></div>
+        </div>
+        <p class="text-2xl font-extrabold text-slate-900 mt-2">${lowStockItems.length + pendingApprovals.length}</p>
+        <p class="text-xs text-red-600 font-medium mt-1">${lowStockItems.length} low stock • ${pendingApprovals.length} unapproved pay</p>
+      </div>
+    </div>
+
+    <!-- MAIN GRID: UPCOMING EVENTS & ALERTS -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">Upcoming Event & Catering Schedule</h3>
+          <button onclick="switchTab('events')" class="text-xs font-bold brand-text hover:underline">View All &rarr;</button>
+        </div>
+        <div class="divide-y divide-slate-100">
+          ${upcomingEvents.length === 0 ? `
+            <div class="p-8 text-center text-slate-500 text-sm">
+              No upcoming events scheduled yet. Click <b>Quick Create</b> to book your first event!
+            </div>
+          ` : upcomingEvents.slice(0, 5).map(evt => {
+            const fin = computeEventFinancials(evt);
+            const daysAway = Math.ceil((new Date(evt.eventDate) - new Date()) / 86400000);
+            return `
+              <div class="p-4 sm:p-5 hover:bg-slate-50/80 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold brand-soft-bg brand-text">${evt.eventType}</span>
+                    <span class="text-xs font-bold text-slate-500">${evt.eventDate} (${daysAway >= 0 ? 'In ' + daysAway + 'd' : 'Today'})</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">Kitchen: ${evt.kitchenStatus}</span>
+                  </div>
+                  <h4 class="font-bold text-slate-900">${evt.title}</h4>
+                  <p class="text-xs text-slate-500"><i class="fa-solid fa-location-dot mr-1"></i> ${evt.venue} • <b>${evt.guests} Guests</b></p>
+                </div>
+                <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                  ${perms.canSeeMargins ? `<span class="text-sm font-extrabold text-slate-900">${formatNaira(fin.grandTotal)}</span>` : ''}
+                  <button onclick="openEventDetailModal('${evt.id}')" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-white shadow-xs">Manage Event</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: ALERTS & MAKER-CHECKER -->
+      <div class="space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h3 class="font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Low Stock & Reorder Alerts
+          </h3>
+          ${lowStockItems.length === 0 ? `<p class="text-xs text-slate-500">All kitchen ingredients & banquet assets are above reorder thresholds.</p>` :
+            lowStockItems.map(item => `
+              <div class="p-3 rounded-xl bg-red-50/70 border border-red-100 flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-bold text-slate-900">${item.name}</p>
+                  <p class="text-[11px] text-red-700">Stock: <b>${item.stock} ${item.unit}</b> (Min: ${item.reorderLevel})</p>
+                </div>
+                <button onclick="switchTab('inventory')" class="px-2.5 py-1 rounded-lg bg-white border border-red-200 text-[11px] font-bold text-red-700">Restock</button>
+              </div>
+            `).join('')
+          }
+        </div>
+
+        ${perms.canSeeMargins ? `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h3 class="font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-shield-check text-emerald-600"></i> Maker-Checker Approvals
+          </h3>
+          ${pendingApprovals.length === 0 ? `<p class="text-xs text-slate-500">No pending client deposit approvals.</p>` :
+            pendingApprovals.map(pay => {
+              const evt = state.events.find(e => e.id === pay.eventId);
+              return `
+                <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2">
+                  <div class="flex justify-between text-xs">
+                    <span class="font-bold text-slate-900">${formatNaira(pay.amount)}</span>
+                    <span class="text-slate-500">${pay.reference}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-600 truncate">${evt ? evt.title : pay.eventId} • Logged by ${pay.recordedBy}</p>
+                  ${perms.canApprovePayments ? `
+                    <button onclick="approvePayment('${pay.id}')" class="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                      <i class="fa-solid fa-check mr-1"></i> Approve Deposit
+                    </button>
+                  ` : `<span class="text-[11px] font-semibold text-amber-800 block">Awaiting CEO/Admin Verification</span>`}
+                </div>
+              `;
+            }).join('')
+          }
+        </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   9. MODULE 2: EVENT BOOKINGS, CRM & RUN-OF-SHOW CHECKLISTS
+   ========================================================================== */
+function renderEvents(container) {
+  const perms = getUserPermissions();
+  container.innerHTML = `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Event Bookings & Client CRM</h2>
+        <p class="text-xs text-slate-500">Manage weddings, corporate AGMs, run-of-show checklists, vendors & rental allocations</p>
+      </div>
+      <button onclick="openEventFormModal()" class="px-4 py-2.5 rounded-xl brand-bg brand-bg-hover text-white text-xs font-bold shadow-sm flex items-center justify-center gap-2">
+        <i class="fa-solid fa-calendar-plus"></i> Book New Event
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade">
+      ${state.events.length === 0 ? `
+        <div class="md:col-span-2 bg-white rounded-2xl p-10 border border-slate-200 text-center space-y-3">
+          <div class="w-14 h-14 rounded-2xl brand-soft-bg brand-text mx-auto flex items-center justify-center text-2xl"><i class="fa-solid fa-calendar-plus"></i></div>
+          <h3 class="font-bold text-slate-900">No Events Booked Yet</h3>
+          <p class="text-xs text-slate-500 max-w-md mx-auto">Create your first event booking to link catering menus, guest counts, rental equipment, and client invoicing.</p>
+          <button onclick="openEventFormModal()" class="px-4 py-2.5 rounded-xl brand-bg text-white text-xs font-bold">Create Event Booking</button>
+        </div>
+      ` : state.events.map(evt => {
+        const fin = computeEventFinancials(evt);
+        const doneTasks = (evt.checklist || []).filter(c => c.done).length;
+        const totalTasks = (evt.checklist || []).length;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold brand-soft-bg brand-text">${evt.eventType} • ${evt.id}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${evt.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-50 text-blue-700'}">${evt.status}</span>
+              </div>
+              <h3 class="font-extrabold text-slate-900 text-base leading-snug">${evt.title}</h3>
+              <p class="text-xs text-slate-600"><i class="fa-solid fa-user mr-1.5 text-slate-400"></i> ${evt.clientName} (${evt.clientPhone})</p>
+              <p class="text-xs text-slate-600"><i class="fa-solid fa-calendar mr-1.5 text-slate-400"></i> ${evt.eventDate} • <b>${evt.guests} Guests</b></p>
+              <p class="text-xs text-slate-500 truncate"><i class="fa-solid fa-location-dot mr-1.5 text-slate-400"></i> ${evt.venue}</p>
+
+              <div class="pt-2 flex flex-wrap gap-2 text-[11px]">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">Checklist: ${doneTasks}/${totalTasks}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-semibold">Kitchen: ${evt.kitchenStatus}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">${(evt.selectedMenuIds || []).length} Dishes</span>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              ${perms.canSeeMargins ? `
+                <div>
+                  <span class="text-[10px] uppercase text-slate-400 font-bold block">Total Contract</span>
+                  <span class="text-sm font-extrabold text-slate-900">${formatNaira(fin.grandTotal)}</span>
+                  <span class="text-[11px] ${fin.balanceDue > 0 ? 'text-red-600' : 'text-emerald-600'} font-semibold block">Bal: ${formatNaira(fin.balanceDue)}</span>
+                </div>
+              ` : '<div></div>'}
+              <div class="flex items-center gap-2">
+                <button onclick="printEventInvoice('${evt.id}')" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50" title="Print Quote/Invoice">
+                  <i class="fa-solid fa-print"></i> Invoice
+                </button>
+                <button onclick="openEventDetailModal('${evt.id}')" class="px-3.5 py-2 rounded-xl brand-bg text-white text-xs font-bold shadow-xs">
+                  Command Center
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function openEventFormModal(existingId = null) {
+  const evt = existingId ? state.events.find(e => e.id === existingId) : null;
+  const menuCheckboxes = state.menuItems.map(m => {
+    const checked = evt ? (evt.selectedMenuIds || []).includes(m.id) : false;
+    return `
+      <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs">
+        <span class="flex items-center gap-2">
+          <input type="checkbox" name="evtMenus" value="${m.id}" ${checked ? 'checked' : ''} class="rounded text-amber-600" />
+          <span class="font-semibold text-slate-800">${m.name}</span>
+        </span>
+        <span class="font-bold text-slate-600">${formatNaira(m.pricePerPlate)}/pl</span>
+      </label>
+    `;
+  }).join('');
+
+  openModal(evt ? `Edit Event: ${evt.id}` : 'Book New Event & Catering Order', `
+    <form id="event-form" onsubmit="saveEventForm(event, '${evt ? evt.id : ''}')" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Event Title *</label>
+          <input required name="title" value="${evt ? evt.title : ''}" placeholder="e.g. Okafor & Musa Wedding Banquet" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Client Full Name *</label>
+          <input required name="clientName" value="${evt ? evt.clientName : ''}" placeholder="Chief / Mr. / Mrs." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Client Phone *</label>
+          <input required name="clientPhone" value="${evt ? evt.clientPhone : ''}" placeholder="080XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Event Category</label>
+          <select name="eventType" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+            ${['Wedding', 'Corporate', 'Birthday', 'Burial / Memorial', 'Naming / Dedication', 'Conference'].map(t => `<option ${evt && evt.eventType === t ? 'selected' : ''}>${t}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Event Date *</label>
+          <input required type="date" name="eventDate" value="${evt ? evt.eventDate : new Date().toISOString().split('T')[0]}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Confirmed Guest Count *</label>
+          <input required type="number" min="1" name="guests" value="${evt ? evt.guests : 200}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Booking Status</label>
+          <select name="status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+            ${['Inquiry / Quote', 'Confirmed', 'Completed', 'Cancelled'].map(s => `<option ${evt && evt.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Event Venue / Hall Address *</label>
+          <input required name="venue" value="${evt ? evt.venue : ''}" placeholder="Hall name & city" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Decor & Hall Styling (₦)</label>
+          <input type="number" min="0" name="decorCharge" value="${evt ? evt.decorCharge : 0}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Equipment Rentals Fee (₦)</label>
+          <input type="number" min="0" name="rentalsCharge" value="${evt ? evt.rentalsCharge : 0}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Logistics & Diesel Fee (₦)</label>
+          <input type="number" min="0" name="logisticsCharge" value="${evt ? evt.logisticsCharge : 0}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Select Catering Menu Dishes (Auto-multiplies by Guest Count)</label>
+        <div class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+          ${menuCheckboxes || '<p class="text-xs text-slate-400">No menu items created yet. Add dishes in Catering & KDS.</p>'}
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Special Dietary / Protocol Notes</label>
+        <textarea name="notes" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">${evt ? evt.notes || '' : ''}</textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">Cancel</button>
+        <button type="submit" class="px-5 py-2.5 rounded-xl brand-bg text-white text-xs font-bold">Save Event Booking</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveEventForm(e, existingId) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const selectedMenuIds = fd.getAll('evtMenus');
+  const payload = {
+    title: fd.get('title').trim(),
+    clientName: fd.get('clientName').trim(),
+    clientPhone: fd.get('clientPhone').trim(),
+    eventType: fd.get('eventType'),
+    eventDate: fd.get('eventDate'),
+    guests: Number(fd.get('guests')) || 0,
+    status: fd.get('status'),
+    venue: fd.get('venue').trim(),
+    decorCharge: Number(fd.get('decorCharge')) || 0,
+    rentalsCharge: Number(fd.get('rentalsCharge')) || 0,
+    logisticsCharge: Number(fd.get('logisticsCharge')) || 0,
+    selectedMenuIds,
+    notes: fd.get('notes').trim()
+  };
+
+  if (existingId) {
+    const idx = state.events.findIndex(x => x.id === existingId);
+    if (idx !== -1) {
+      state.events[idx] = { ...state.events[idx], ...payload };
+      logAudit(`Updated event ${existingId}: ${payload.title}`);
+    }
+  } else {
+    const newId = 'EVT-' + (1000 + state.events.length + Math.floor(Math.random() * 90));
+    state.events.unshift({
+      id: newId,
+      ...payload,
+      kitchenStatus: 'Scheduled',
+      vendors: [],
+      checklist: [
+        { id: 'c1', time: '09:00 AM', task: 'Venue setup & table layout verification', done: false },
+        { id: 'c2', time: '01:00 PM', task: 'Buffet chafing dishes & service line readiness', done: false }
+      ],
+      rentalAllocations: [],
+      assignedStaffIds: []
+    });
+    logAudit(`Created new event booking ${newId}: ${payload.title}`);
+  }
+  saveState();
+  closeModal();
+  renderCurrentTab();
+  showToast('Event booking saved!', 'success');
+}
+
+function openEventDetailModal(eventId) {
+  const evt = state.events.find(e => e.id === eventId);
+  if (!evt) return;
+  const fin = computeEventFinancials(evt);
+  const perms = getUserPermissions();
+
+  openModal(`${evt.id} — Event Command Center`, `
+    <div class="space-y-5">
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h4 class="font-extrabold text-slate-900">${evt.title}</h4>
+          <p class="text-xs text-slate-600">${evt.clientName} (${evt.clientPhone}) • ${evt.eventDate} • <b>${evt.guests} Guests</b></p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="openEventFormModal('${evt.id}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold">Edit Details</button>
+          <button onclick="printEventInvoice('${evt.id}')" class="px-3 py-1.5 rounded-xl brand-bg text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i> Print Invoice</button>
+        </div>
+      </div>
+
+      ${perms.canSeeMargins ? `
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+        <div class="p-3 rounded-xl bg-slate-100">
+          <span class="text-[10px] uppercase font-bold text-slate-500 block">Grand Total</span>
+          <span class="text-sm font-extrabold text-slate-900">${formatNaira(fin.grandTotal)}</span>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50">
+          <span class="text-[10px] uppercase font-bold text-emerald-700 block">Paid (Approved)</span>
+          <span class="text-sm font-extrabold text-emerald-800">${formatNaira(fin.approvedPaid)}</span>
+        </div>
+        <div class="p-3 rounded-xl bg-red-50">
+          <span class="text-[10px] uppercase font-bold text-red-700 block">Balance Due</span>
+          <span class="text-sm font-extrabold text-red-800">${formatNaira(fin.balanceDue)}</span>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50">
+          <span class="text-[10px] uppercase font-bold text-amber-700 block">Est. Net Profit</span>
+          <span class="text-sm font-extrabold text-amber-800">${formatNaira(fin.netProfit)}</span>
+        </div>
+      </div>
+      ` : ''}
+
+      <!-- RUN-OF-SHOW CHECKLIST -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Run-of-Show Timeline Checklist</h5>
+          <button onclick="addChecklistTask('${evt.id}')" class="text-xs font-bold brand-text">+ Add Task</button>
+        </div>
+        <div class="space-y-1.5">
+          ${(evt.checklist || []).map((c, i) => `
+            <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleChecklistTask('${evt.id}', ${i})" class="rounded text-amber-600" />
+              <span class="text-xs font-mono font-bold text-slate-500">${c.time}</span>
+              <span class="text-xs font-medium ${c.done ? 'line-through text-slate-400' : 'text-slate-800'}">${c.task}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- SUB-VENDORS (MC, DJ, SECURITY) -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Sub-Vendors (MC, DJ, Decor, Security)</h5>
+          <button onclick="addEventVendor('${evt.id}')" class="text-xs font-bold brand-text">+ Assign Vendor</button>
+        </div>
+        <div class="space-y-1.5">
+          ${(evt.vendors || []).length === 0 ? '<p class="text-xs text-slate-400">No external vendors assigned.</p>' : (evt.vendors || []).map((v, idx) => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <div>
+                <span class="font-bold text-slate-900">${v.role}:</span> ${v.name}
+              </div>
+              <div class="flex items-center gap-2">
+                ${perms.canSeeMargins ? `<span class="font-bold">${formatNaira(v.fee)}</span>` : ''}
+                <button onclick="toggleVendorPaid('${evt.id}', ${idx})" class="px-2 py-0.5 rounded font-bold ${v.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${v.paid ? 'Paid' : 'Unpaid'}</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- ASSIGNED STAFF CREW -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Assigned Catering & Event Crew</h5>
+          <button onclick="assignStaffToEventModal('${evt.id}')" class="text-xs font-bold brand-text">+ Assign Staff</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${(evt.assignedStaffIds || []).length === 0 ? '<p class="text-xs text-slate-400">No crew assigned yet.</p>' : (evt.assignedStaffIds || []).map(sid => {
+            const st = state.staff.find(s => s.id === sid);
+            return st ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold text-slate-800">${st.name} (${st.role})</span>` : '';
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+function toggleChecklistTask(eventId, idx) {
+  const evt = state.events.find(e => e.id === eventId);
+  if (!evt) return;
+  evt.checklist[idx].done = !evt.checklist[idx].done;
+  saveState();
+  openEventDetailModal(eventId);
+  renderCurrentTab();
+}
+
+function addChecklistTask(eventId) {
+  openModal('Add Run-of-Show Task', `
+    <form onsubmit="submitChecklistTask(event, '${eventId}')" class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold mb-1">Scheduled Time</label>
+        <input required name="time" placeholder="e.g. 03:30 PM" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Task Description</label>
+        <input required name="task" placeholder="e.g. Serve VIP pepper soup & grilled fish" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="openEventDetailModal('${eventId}')" class="px-4 py-2 rounded-xl border text-xs font-bold">Back</button>
+        <button type="submit" class="px-4 py-2 rounded-xl brand-bg text-white text-xs font-bold">Add Task</button>
+      </div>
+    </form>
+  `);
+}
+
+function submitChecklistTask(e, eventId) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const evt = state.events.find(x => x.id === eventId);
+  if (evt) {
+    evt.checklist.push({ id: 'c' + Date.now(), time: fd.get('time'), task: fd.get('task'), done: false });
+    saveState();
+  }
+  openEventDetailModal(eventId);
+}
+
+function addEventVendor(eventId) {
+  openModal('Assign Event Vendor', `
+    <form onsubmit="submitEventVendor(event, '${eventId}')" class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold mb-1">Vendor Role</label>
+        <input required name="role" placeholder="e.g. MC, DJ, Live Band, Security, Photography" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Vendor / Company Name</label>
+        <input required name="name" placeholder="Vendor name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Agreed Fee (₦)</label>
+        <input required type="number" min="0" name="fee" value="150000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="openEventDetailModal('${eventId}')" class="px-4 py-2 rounded-xl border text-xs font-bold">Back</button>
+        <button type="submit" class="px-4 py-2 rounded-xl brand-bg text-white text-xs font-bold">Assign Vendor</button>
+      </div>
+    </form>
+  `);
+}
+
+function submitEventVendor(e, eventId) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const evt = state.events.find(x => x.id === eventId);
+  if (evt) {
+    evt.vendors.push({ role: fd.get('role'), name: fd.get('name'), fee: Number(fd.get('fee')) || 0, paid: false });
+    saveState();
+  }
+  openEventDetailModal(eventId);
+}
+
+function toggleVendorPaid(eventId, idx) {
+  const evt = state.events.find(x => x.id === eventId);
+  if (evt && evt.vendors[idx]) {
+    evt.vendors[idx].paid = !evt.vendors[idx].paid;
+    saveState();
+    openEventDetailModal(eventId);
+  }
+}
+
+function assignStaffToEventModal(eventId) {
+  const evt = state.events.find(x => x.id === eventId);
+  if (!evt) return;
+  openModal('Assign Crew to ' + evt.id, `
+    <form onsubmit="submitStaffAssignment(event, '${eventId}')" class="space-y-3">
+      <div class="space-y-2 max-h-60 overflow-y-auto">
+        ${state.staff.map(s => `
+          <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 text-xs cursor-pointer">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" name="staffIds" value="${s.id}" ${(evt.assignedStaffIds || []).includes(s.id) ? 'checked' : ''} />
+              <span><b>${s.name}</b> — ${s.role}</span>
+            </span>
+            <span class="text-slate-500">${formatNaira(s.shiftRate)}/shift</span>
+          </label>
+        `).join('')}
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="openEventDetailModal('${eventId}')" class="px-4 py-2 rounded-xl border text-xs font-bold">Back</button>
+        <button type="submit" class="px-4 py-2 rounded-xl brand-bg text-white text-xs font-bold">Save Crew</button>
+      </div>
+    </form>
+  `);
+}
+
+function submitStaffAssignment(e, eventId) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const evt = state.events.find(x => x.id === eventId);
+  if (evt) {
+    evt.assignedStaffIds = fd.getAll('staffIds');
+    saveState();
+  }
+  openEventDetailModal(eventId);
+}
+
+/* ==========================================================================
+   10. MODULE 3: CATERING MENU BUILDER & KITCHEN DISPLAY SYSTEM (KDS)
+   ========================================================================== */
+function renderCatering(container) {
+  const perms = getUserPermissions();
+  const activeOrders = state.events.filter(e => e.status !== 'Cancelled' && e.status !== 'Completed');
+
+  container.innerHTML = `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Catering Menus & Kitchen Production (KDS)</h2>
+        <p class="text-xs text-slate-500">Per-plate costing, automatic ingredient scaling by guest count & live kitchen workflow</p>
+      </div>
+      <button onclick="openMenuModal()" class="px-4 py-2.5 rounded-xl brand-bg brand-bg-hover text-white text-xs font-bold shadow-sm flex items-center justify-center gap-2">
+        <i class="fa-solid fa-plus"></i> Add Menu Dish
+      </button>
+    </div>
+
+    <!-- KITCHEN PRODUCTION QUEUE (KDS) -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 animate-fade">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-fire-burner brand-text"></i> Live Kitchen Production & Portion Scaling</h3>
+        <span class="text-xs text-slate-500">${activeOrders.length} Active Banquet Orders</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${activeOrders.length === 0 ? '<p class="text-xs text-slate-500">No active catering orders in queue.</p>' : activeOrders.map(evt => {
+          const dishes = state.menuItems.filter(m => (evt.selectedMenuIds || []).includes(m.id));
+          return `
+            <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/70 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold text-slate-500">${evt.eventDate} • ${evt.guests} Plates</span>
+                  <h4 class="font-bold text-slate-900 text-sm">${evt.title}</h4>
+                </div>
+                <select onchange="updateKitchenStatus('${evt.id}', this.value)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                  ${['Scheduled', 'Prepping', 'Cooking', 'Dispatched', 'Served'].map(st => `<option ${evt.kitchenStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+              </div>
+              <div class="space-y-1.5 border-t border-slate-200 pt-2">
+                ${dishes.map(d => {
+                  const scaledQty = ((Number(d.qtyPerGuest) || 0.2) * Number(evt.guests || 0)).toFixed(1);
+                  return `
+                    <div class="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded-lg border border-slate-100">
+                      <span class="font-semibold text-slate-800">${d.name}</span>
+                      <span class="font-mono font-bold brand-text">~${scaledQty} kg/L</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div class="flex justify-end">
+                <button onclick="printKitchenPrepSheet('${evt.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+                  <i class="fa-solid fa-print mr-1"></i> Print Kitchen Prep Sheet
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- MENU CATALOG & PLATE COSTING -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade">
+      <div class="px-5 py-4 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900">Banquet Menu Catalog & Per-Plate Pricing</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+              <th class="py-3 px-4">Dish / Package Item</th>
+              <th class="py-3 px-4">Category</th>
+              ${perms.canSeeMargins ? '<th class="py-3 px-4">Food Cost</th>' : ''}
+              <th class="py-3 px-4">Selling Price</th>
+              ${perms.canSeeMargins ? '<th class="py-3 px-4">Margin</th>' : ''}
+              <th class="py-3 px-4 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs">
+            ${state.menuItems.map(m => {
+              const margin = m.pricePerPlate > 0 ? Math.round(((m.pricePerPlate - m.costPerPlate) / m.pricePerPlate) * 100) : 0;
+              return `
+                <tr class="hover:bg-slate-50/80">
+                  <td class="py-3 px-4">
+                    <p class="font-bold text-slate-900">${m.name}</p>
+                    <p class="text-[11px] text-slate-500">${m.prepNotes || ''}</p>
+                  </td>
+                  <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-slate-100 font-semibold">${m.category}</span></td>
+                  ${perms.canSeeMargins ? `<td class="py-3 px-4 font-medium text-slate-600">${formatNaira(m.costPerPlate)}</td>` : ''}
+                  <td class="py-3 px-4 font-extrabold text-slate-900">${formatNaira(m.pricePerPlate)}/plate</td>
+                  ${perms.canSeeMargins ? `<td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">${margin}%</span></td>` : ''}
+                  <td class="py-3 px-4 text-right">
+                    <button onclick="openMenuModal('${m.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-bold">Edit</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function updateKitchenStatus(eventId, status) {
+  const evt = state.events.find(e => e.id === eventId);
+  if (evt) {
+    evt.kitchenStatus = status;
+    saveState();
+    logAudit(`Kitchen status for ${evt.id} updated to ${status}`);
+    showToast(`Kitchen status updated to ${status}`, 'success');
+  }
+}
+
+function openMenuModal(menuId = null) {
+  const item = menuId ? state.menuItems.find(m => m.id === menuId) : null;
+  openModal(item ? 'Edit Catering Dish' : 'Add Catering Menu Dish', `
+    <form onsubmit="saveMenuDish(event, '${item ? item.id : ''}')" class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold mb-1">Dish Name *</label>
+        <input required name="name" value="${item ? item.name : ''}" placeholder="e.g. Smoky Party Jollof & Fried Rice" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">Category</label>
+          <select name="category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+            ${['Main Course', 'Swallow & Native', 'Protein & Grills', 'Appetizers', 'Drinks & Mocktails', 'Desserts'].map(c => `<option ${item && item.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Ingredient Weight per Guest (kg/L)</label>
+          <input type="number" step="0.01" name="qtyPerGuest" value="${item ? item.qtyPerGuest : 0.25}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Ingredient Cost per Plate (₦) *</label>
+          <input required type="number" min="0" name="costPerPlate" value="${item ? item.costPerPlate : 2000}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Client Selling Price per Plate (₦) *</label>
+          <input required type="number" min="0" name="pricePerPlate" value="${item ? item.pricePerPlate : 4000}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Kitchen Portion & Prep Specification</label>
+        <input name="prepNotes" value="${item ? item.prepNotes || '' : ''}" placeholder="Portion notes for chefs" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl brand-bg text-white text-xs font-bold">Save Dish</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveMenuDish(e, existingId) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const data = {
+    name: fd.get('name').trim(),
+    category: fd.get('category'),
+    qtyPerGuest: Number(fd.get('qtyPerGuest')) || 0.2,
+    costPerPlate: Number(fd.get('costPerPlate')) || 0,
+    pricePerPlate: Number(fd.get('pricePerPlate')) || 0,
+    prepNotes: fd.get('prepNotes').trim()
+  };
+  if (existingId) {
+    const idx = state.menuItems.findIndex(m => m.id === existingId);
+    if (idx !== -1) state.menuItems[idx] = { ...state.menuItems[idx], ...data };
+  } else {
+    state.menuItems.push({ id: 'MNU-' + Date.now().toString(36).toUpperCase(), ...data });
+  }
+  saveState();
+  closeModal();
+  renderCurrentTab();
+  showToast('Menu item saved!', 'success');
+}
+
+/* ==========================================================================
+   11. MODULE 4: STORE, INGREDIENTS & BANQUET EQUIPMENT RENTALS
+   ========================================================================== */
+function renderInventory(container) {
+  container.innerHTML = `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Kitchen Store & Event Equipment Rentals</h2>
+        <p class="text-xs text-slate-500">Track food raw materials, chafing dishes, Chiavari chairs, canopies & breakages</p>
+      </div>
+      <button onclick="openInventoryModal()" class="px-4 py-2.5 rounded-xl brand-bg brand-bg-hover text-white text-xs font-bold shadow-sm flex items-center justify-center gap-2">
+        <i class="fa-solid fa-plus"></i> Add Store / Rental Item
+      </button>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+              <th class="py-3 px-4">Item Name</th>
+              <th class="py-3 px-4">Type</th>
+              <th class="py-3 px-4">Available Qty</th>
+              <th class="py-3 px-4">Reorder Level</th>
+              <th class="py-3 px-4">Unit Value</th>
+              <th class="py-3 px-4 text-right">Stock Adjust</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs">
+            ${state.inventory.map(item => {
+              const isLow = Number(item.stock) <= Number(item.reorderLevel);
+              return `
+                <tr class="hover:bg-slate-50/80">
+                  <td class="py-3 px-4 font-bold text-slate-900">${item.name}</td>
+                  <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full font-semibold ${item.type === 'Rental Asset' ? 'bg-purple-50 text-purple-700' : 'bg-amber-50 text-amber-800'}">${item.type}</span></td>
+                  <td class="py-3 px-4">
+                    <span class="font-extrabold ${isLow ? 'text-red-600' : 'text-slate-900'}">${item.stock} ${item.unit}</span>
+                    ${isLow ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">LOW</span>' : ''}
+                  </td>
+                  <td class="py-3 px-4 text-slate-500">${item.reorderLevel} ${item.unit}</td>
+                  <td class="py-3 px-4 text-slate-700">${formatNaira(item.unitCost)}</td>
+                  <td class="py-3 px-4 text-right space-x-1">
+                    <button onclick="adjustStock('${item.id}', -1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold" title="Dispatch / Issue">-1</button>
+                    <button onclick="adjustStock('${item.id}', 5)" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold" title="Restock / Return">+5</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function adjustStock(id, delta) {
+  const item = state.inventory.find(i => i.id === id);
+  if (!item) return;
+  item.stock = Math.max(0, Number(item.stock) + delta);
+  saveState();
+  logAudit(`Stock adjusted for ${item.name} (${delta > 0 ? '+' + delta : delta} ${item.unit})`);
+  renderCurrentTab();
+}
+
+function openInventoryModal() {
+  openModal('Add Kitchen Stock or Rental Asset', `
+    <form onsubmit="saveInventoryItem(event)" class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold mb-1">Item Description *</label>
+        <input required name="name" placeholder="e.g. Gold Chafing Dish / Basmati Rice" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">Classification</label>
+          <select name="type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+            <option>Food Stock</option>
+            <option>Rental Asset</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Unit of Measure</label>
+          <input required name="unit" placeholder="kg, pcs, sets, Liters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Initial Quantity *</label>
+          <input required type="number" min="0" name="stock" value="50" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Reorder / Alert Level *</label>
+          <input required type="number" min="0" name="reorderLevel" value="15" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs font-bold mb-1">Unit Replacement / Purchase Cost (₦)</label>
+          <input required type="number" min="0" name="unitCost" value="5000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl brand-bg text-white text-xs font-bold">Save Item</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveInventoryItem(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  state.inventory.push({
+    id: 'INV-' + Date.now().toString(36).toUpperCase(),
+    name: fd.get('name').trim(),
+    type: fd.get('type'),
+    unit: fd.get('unit').trim(),
+    stock: Number(fd.get('stock')) || 0,
+    reorderLevel: Number(fd.get('reorderLevel')) || 0,
+    unitCost: Number(fd.get('unitCost')) || 0
+  });
+  saveState();
+  closeModal();
+  renderCurrentTab();
+  showToast('Inventory item added!', 'success');
+}
+
+/* ==========================================================================
+   12. MODULE 5: STAFF & CASUAL WAITERS ROSTER
+   ========================================================================== */
+function renderStaff(container) {
+  const perms = getUserPermissions();
+  container.innerHTML = `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Culinary & Banquet Crew Roster</h2>
+        <p class="text-xs text-slate-500">Manage chefs, banquet captains, mixologists & casual servers shift rates</p>
+      </div>
+      <button onclick="openStaffModal()" class="px-4 py-2.5 rounded-xl brand-bg brand-bg-hover text-white text-xs font-bold shadow-sm flex items-center justify-center gap-2">
+        <i class="fa-solid fa-user-plus"></i> Add Crew Member
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade">
+      ${state.staff.map(s => {
+        const assignedCount = state.events.filter(e => (e.assignedStaffIds || []).includes(s.id)).length;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl brand-soft-bg brand-text font-extrabold flex items-center justify-center">
+                ${s.name.split(' ').map(n => n[0]).slice(0, 2).join('')}
+              </div>
+              <div>
+                <h4 class="font-bold text-slate-900 text-sm">${s.name}</h4>
+                <p class="text-xs text-slate-500">${s.role}</p>
+              </div>
+            </div>
+            <div class="text-xs text-slate-600 space-y-1 pt-2 border-t border-slate-100">
+              <p><i class="fa-solid fa-phone mr-1.5 text-slate-400"></i> ${s.phone}</p>
+              ${perms.canSeeMargins ? `<p><i class="fa-solid fa-money-bill-wave mr-1.5 text-slate-400"></i> Event Shift Rate: <b>${formatNaira(s.shiftRate)}</b></p>` : ''}
+              <p><i class="fa-solid fa-calendar-check mr-1.5 text-slate-400"></i> Assigned Events: <b>${assignedCount}</b></p>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function openStaffModal() {
+  openModal('Add Culinary / Banquet Crew', `
+    <form onsubmit="saveStaffMember(event)" class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold mb-1">Full Name / Brigade Label *</label>
+        <input required name="name" placeholder="e.g. Chinedu Okeke" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Role / Specialty *</label>
+        <input required name="role" placeholder="e.g. Sous Chef, Head Server, Bartender" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">Phone Number *</label>
+          <input required name="phone" placeholder="080XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Per-Event Shift Rate (₦) *</label>
+          <input required type="number" min="0" name="shiftRate" value="15000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl brand-bg text-white text-xs font-bold">Save Crew</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveStaffMember(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  state.staff.push({
+    id: 'STF-' + Date.now().toString(36).toUpperCase(),
+    name: fd.get('name').trim(),
+    role: fd.get('role').trim(),
+    phone: fd.get('phone').trim(),
+    shiftRate: Number(fd.get('shiftRate')) || 0,
+    status: 'Active'
+  });
+  saveState();
+  closeModal();
+  renderCurrentTab();
+  showToast('Staff member added to roster!', 'success');
+}
+
+/* ==========================================================================
+   13. MODULE 6: INVOICING, MAKER-CHECKER PAYMENTS & EXPENSE LEDGER
+   ========================================================================== */
+function renderFinance(container) {
+  const perms = getUserPermissions();
+  container.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3 animate-fade">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Invoicing, Client Deposits & Expense Ledger</h2>
+        <p class="text-xs text-slate-500">Log installment deposits with Admin maker-checker verification & track market/diesel expenses</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="openPaymentModal()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+          <i class="fa-solid fa-plus mr-1"></i> Record Client Payment
+        </button>
+        <button onclick="openExpenseModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm">
+          <i class="fa-solid fa-receipt mr-1"></i> Log Expense
+        </button>
+      </div>
+    </div>
+
+    <!-- CLIENT PAYMENTS & RECEIPTS -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Client Installments & Official Receipts</h3>
+        <span class="text-xs text-slate-500">Maker-Checker Dual Control Active</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+              <th class="py-3 px-4">Receipt #</th>
+              <th class="py-3 px-4">Event / Client</th>
+              <th class="py-3 px-4">Date & Method</th>
+              <th class="py-3 px-4">Amount</th>
+              <th class="py-3 px-4">Verification</th>
+              <th class="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs">
+            ${state.payments.map(p => {
+              const evt = state.events.find(e => e.id === p.eventId);
+              const approved = p.status === 'Approved';
+              return `
+                <tr class="hover:bg-slate-50/80">
+                  <td class="py-3 px-4 font-mono font-bold text-slate-800">${p.id}</td>
+                  <td class="py-3 px-4">
+                    <p class="font-bold text-slate-900">${evt ? evt.title : p.eventId}</p>
+                    <p class="text-[11px] text-slate-500">Ref: ${p.reference} • By ${p.recordedBy}</p>
+                  </td>
+                  <td class="py-3 px-4 text-slate-600">${p.date}<br/><span class="text-[11px]">${p.method}</span></td>
+                  <td class="py-3 px-4 font-extrabold text-emerald-700">${formatNaira(p.amount)}</td>
+                  <td class="py-3 px-4">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                      ${p.status}
+                    </span>
+                  </td>
+                  <td class="py-3 px-4 text-right space-x-1">
+                    ${!approved && perms.canApprovePayments ? `
+                      <button onclick="approvePayment('${p.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">Approve</button>
+                    ` : ''}
+                    <button onclick="printPaymentReceipt('${p.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-bold">Receipt</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EVENT EXPENSE LEDGER -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade">
+      <div class="px-5 py-4 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900">Direct Event Expenses (Market Runs, Diesel & Payouts)</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+              <th class="py-3 px-4">Date</th>
+              <th class="py-3 px-4">Event</th>
+              <th class="py-3 px-4">Category & Description</th>
+              <th class="py-3 px-4">Paid To</th>
+              <th class="py-3 px-4 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs">
+            ${state.expenses.map(ex => {
+              const evt = state.events.find(e => e.id === ex.eventId);
+              return `
+                <tr class="hover:bg-slate-50/80">
+                  <td class="py-3 px-4 text-slate-600">${ex.date}</td>
+                  <td class="py-3 px-4 font-semibold text-slate-800">${evt ? evt.id : ex.eventId}</td>
+                  <td class="py-3 px-4">
+                    <span class="font-bold text-slate-900">${ex.category}:</span> ${ex.description}
+                  </td>
+                  <td class="py-3 px-4 text-slate-600">${ex.paidTo}</td>
+                  <td class="py-3 px-4 text-right font-extrabold text-red-600">${formatNaira(ex.amount)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function approvePayment(payId) {
+  const user = getCurrentUser();
+  if (!getUserPermissions().canApprovePayments) {
+    showToast('Only Admin / CEO can approve financial transactions.', 'error');
+    return;
+  }
+  const pay = state.payments.find(p => p.id === payId);
+  if (pay) {
+    pay.status = 'Approved';
+    pay.approvedBy = user ? user.name : 'Admin';
+    saveState();
+    logAudit(`Approved client payment ${pay.id} (${formatNaira(pay.amount)})`);
+    renderCurrentTab();
+    showToast('Payment approved and credited to event balance!', 'success');
+  }
+}
+
+function openPaymentModal() {
+  if (state.events.length === 0) {
+    showToast('Create an event booking first before logging payments.', 'error');
+    return;
+  }
+  openModal('Record Client Deposit / Payment', `
+    <form onsubmit="saveClientPayment(event)" class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold mb-1">Select Event Booking *</label>
+        <select name="eventId" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          ${state.events.map(e => `<option value="${e.id}">${e.id} — ${e.title}</option>`).join('')}
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">Amount Paid (₦) *</label>
+          <input required type="number" min="1" name="amount" placeholder="1000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Payment Date *</label>
+          <input required type="date" name="date" value="${new Date().toISOString().split('T')[0]}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Payment Channel</label>
+          <select name="method" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+            <option>Bank Transfer (GTBank)</option>
+            <option>Bank Transfer (Zenith)</option>
+            <option>POS Terminal</option>
+            <option>Corporate Cheque</option>
+            <option>Cash</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Bank Teller / Ref # *</label>
+          <input required name="reference" placeholder="TRF-883920" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Record Payment</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveClientPayment(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const user = getCurrentUser();
+  const isAdmin = user && user.role === 'ADMIN';
+  const id = 'PAY-' + (500 + state.payments.length + 1);
+  const amount = Number(fd.get('amount')) || 0;
+  state.payments.unshift({
+    id,
+    eventId: fd.get('eventId'),
+    date: fd.get('date'),
+    amount,
+    method: fd.get('method'),
+    reference: fd.get('reference').trim(),
+    status: isAdmin ? 'Approved' : 'Pending Approval',
+    recordedBy: user ? user.name : 'Staff',
+    approvedBy: isAdmin ? user.name : ''
+  });
+  saveState();
+  logAudit(`Recorded payment ${id} of ${formatNaira(amount)} (${isAdmin ? 'Auto-Approved' : 'Pending Approval'})`);
+  closeModal();
+  renderCurrentTab();
+  showToast(isAdmin ? 'Payment recorded & approved!' : 'Payment logged; awaiting Admin approval.', 'success');
+}
+
+function openExpenseModal() {
+  openModal('Log Operational / Event Expense', `
+    <form onsubmit="saveExpense(event)" class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold mb-1">Link to Event</label>
+        <select name="eventId" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          ${state.events.map(e => `<option value="${e.id}">${e.id} — ${e.title}</option>`).join('')}
+          <option value="GENERAL">General Overhead / Kitchen</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">Expense Category</label>
+          <select name="category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+            <option>Market & Fresh Produce</option>
+            <option>Diesel & Logistics</option>
+            <option>Casual Staff Wages</option>
+            <option>Sub-Vendor Payout</option>
+            <option>Rental Replacement</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Amount Spent (₦) *</label>
+          <input required type="number" min="1" name="amount" placeholder="250000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Description *</label>
+        <input required name="description" placeholder="e.g. Mile 12 bulk tomatoes, turkey & spices" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Supplier / Paid To *</label>
+        <input required name="paidTo" placeholder="Vendor or staff name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Record Expense</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveExpense(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const amount = Number(fd.get('amount')) || 0;
+  state.expenses.unshift({
+    id: 'EXP-' + (300 + state.expenses.length + 1),
+    eventId: fd.get('eventId'),
+    date: new Date().toISOString().split('T')[0],
+    category: fd.get('category'),
+    description: fd.get('description').trim(),
+    amount,
+    paidTo: fd.get('paidTo').trim()
+  });
+  saveState();
+  logAudit(`Logged expense of ${formatNaira(amount)} (${fd.get('category')})`);
+  closeModal();
+  renderCurrentTab();
+  showToast('Expense logged!', 'success');
+}
+
+/* ==========================================================================
+   14. MODULE 7: DETAILED ANALYTICS & PRINT-READY A4 REPORTS
+   ========================================================================== */
+function renderReports(container) {
+  const perms = getUserPermissions();
+  container.innerHTML = `
+    <div class="animate-fade space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Executive Reports & A4 Print Center</h2>
+          <p class="text-xs text-slate-500">Generate print-ready profitability sheets, kitchen prep manifests, receivables & audit logs</p>
+        </div>
+        ${perms.canSeeMargins ? `
+          <button onclick="printProfitabilityReport()" class="px-4 py-2.5 rounded-xl brand-bg text-white text-xs font-bold shadow-sm">
+            <i class="fa-solid fa-print mr-1.5"></i> Print Event Profitability Report (A4)
+          </button>
+        ` : ''}
+      </div>
+
+      ${perms.canSeeMargins ? `
+      <!-- EVENT PROFITABILITY & P&L TABLE -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100">
+          <h3 class="font-bold text-slate-900">Event-by-Event Profitability & Margin Analysis</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4">Event</th>
+                <th class="py-3 px-4">Contract Value</th>
+                <th class="py-3 px-4">Direct Costs</th>
+                <th class="py-3 px-4">Net Profit</th>
+                <th class="py-3 px-4">Balance Due</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs">
+              ${state.events.map(evt => {
+                const f = computeEventFinancials(evt);
+                return `
+                  <tr>
+                    <td class="py-3 px-4 font-bold text-slate-900">${evt.title}<br/><span class="font-normal text-slate-500">${evt.eventDate} • ${evt.guests} Guests</span></td>
+                    <td class="py-3 px-4 font-bold">${formatNaira(f.grandTotal)}</td>
+                    <td class="py-3 px-4 text-red-600">${formatNaira(f.totalDirectCost)}</td>
+                    <td class="py-3 px-4 font-extrabold ${f.netProfit >= 0 ? 'text-emerald-700' : 'text-red-700'}">${formatNaira(f.netProfit)}</td>
+                    <td class="py-3 px-4 font-bold text-amber-700">${formatNaira(f.balanceDue)}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      ` : ''}
+
+      <!-- SECURITY & OPERATIONS AUDIT TRAIL -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">System Security & Operations Audit Trail</h3>
+          <span class="text-xs text-slate-400">Tamper-evident activity log</span>
+        </div>
+        <div class="divide-y divide-slate-100 max-h-80 overflow-y-auto text-xs">
+          ${state.auditLogs.map(log => `
+            <div class="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <div>
+                <span class="font-bold text-slate-900">${log.user}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-bold text-slate-600 ml-1">${log.role}</span>
+                <p class="text-slate-600 mt-0.5">${log.action}</p>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400 shrink-0">${new Date(log.time).toLocaleString()}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// A4 Print Engine Helpers
+function triggerPrintDocument(htmlContent) {
+  const printArea = document.getElementById('print-area');
+  printArea.innerHTML = htmlContent;
+  window.print();
+}
+
+function getPrintHeaderHtml(docTitle, docRef) {
+  const b = state.branding;
+  const admin = getPrimaryAdminUser();
+  const ceoName = b.ceoName || (admin ? admin.name : '');
+  const ceoTitle = b.ceoTitle || (admin && admin.title ? admin.title : 'CEO / Managing Director');
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:14px;margin-bottom:18px;">
+      <div>
+        <h1 style="margin:0;font-size:20px;font-weight:800;color:#0f172a;">${b.companyName}</h1>
+        <p style="margin:2px 0;font-size:11px;color:#475569;">${b.motto}</p>
+        <p style="margin:2px 0;font-size:11px;color:#475569;">${b.address} • Tel: ${b.phone}</p>
+        ${ceoName ? `<p style="margin:3px 0 0;font-size:10px;color:#334155;"><strong>Executive Desk:</strong> ${ceoName} (${ceoTitle})</p>` : ''}
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:16px;font-weight:800;color:${b.accentColor};text-transform:uppercase;">${docTitle}</div>
+        <div style="font-size:12px;font-family:monospace;margin-top:4px;">Ref: ${docRef}</div>
+        <div style="font-size:11px;color:#64748b;">Date: ${new Date().toLocaleDateString()}</div>
+      </div>
+    </div>
+  `;
+}
+
+function printEventInvoice(eventId) {
+  const evt = state.events.find(e => e.id === eventId);
+  if (!evt) return;
+  const f = computeEventFinancials(evt);
+
+  const menuRows = f.selectedMenus.map(m => `
+    <tr>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${m.name}</td>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:center;">${evt.guests}</td>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;">${formatNaira(m.pricePerPlate)}</td>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">${formatNaira(m.pricePerPlate * evt.guests)}</td>
+    </tr>
+  `).join('');
+
+  triggerPrintDocument(`
+    ${getPrintHeaderHtml('Proforma / Event Invoice', evt.id)}
+    <div style="margin-bottom:16px;font-size:12px;">
+      <strong>Bill To:</strong> ${evt.clientName} (${evt.clientPhone})<br/>
+      <strong>Event:</strong> ${evt.title} (${evt.eventType})<br/>
+      <strong>Venue & Date:</strong> ${evt.venue} • ${evt.eventDate} • ${evt.guests} Guests
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;">
+      <thead>
+        <tr style="background:#f1f5f9;text-align:left;">
+          <th style="padding:8px;">Service / Menu Item</th>
+          <th style="padding:8px;text-align:center;">Qty / Guests</th>
+          <th style="padding:8px;text-align:right;">Unit Rate</th>
+          <th style="padding:8px;text-align:right;">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${menuRows}
+        ${evt.decorCharge > 0 ? `<tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;">Hall Styling & Luxury Decor</td><td style="text-align:center;">1</td><td style="text-align:right;">${formatNaira(evt.decorCharge)}</td><td style="text-align:right;font-weight:700;">${formatNaira(evt.decorCharge)}</td></tr>` : ''}
+        ${evt.rentalsCharge > 0 ? `<tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;">Banquet Equipment & Chafing Rentals</td><td style="text-align:center;">1</td><td style="text-align:right;">${formatNaira(evt.rentalsCharge)}</td><td style="text-align:right;font-weight:700;">${formatNaira(evt.rentalsCharge)}</td></tr>` : ''}
+        ${evt.logisticsCharge > 0 ? `<tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;">Cooling Vans, Diesel & Logistics</td><td style="text-align:center;">1</td><td style="text-align:right;">${formatNaira(evt.logisticsCharge)}</td><td style="text-align:right;font-weight:700;">${formatNaira(evt.logisticsCharge)}</td></tr>` : ''}
+      </tbody>
+    </table>
+    <div style="width:280px;margin-left:auto;font-size:12px;">
+      <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Subtotal:</span><strong>${formatNaira(f.subtotal)}</strong></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Service Charge (${state.branding.serviceChargeRate}%):</span><span>${formatNaira(f.serviceCharge)}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>VAT (${state.branding.vatRate}%):</span><span>${formatNaira(f.vat)}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:2px solid #0f172a;font-size:14px;"><strong>Grand Total:</strong><strong>${formatNaira(f.grandTotal)}</strong></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;color:#047857;"><span>Approved Deposits:</span><strong>${formatNaira(f.approvedPaid)}</strong></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;color:#b91c1c;"><strong>Balance Due:</strong><strong>${formatNaira(f.balanceDue)}</strong></div>
+    </div>
+  `);
+}
+
+function printPaymentReceipt(payId) {
+  const pay = state.payments.find(p => p.id === payId);
+  if (!pay) return;
+  const evt = state.events.find(e => e.id === pay.eventId);
+  triggerPrintDocument(`
+    ${getPrintHeaderHtml('Official Payment Receipt', pay.id)}
+    <div style="font-size:13px;line-height:1.8;border:1px solid #cbd5e1;padding:18px;border-radius:8px;">
+      <div><strong>Received From:</strong> ${evt ? evt.clientName : 'Client'}</div>
+      <div><strong>Event Reference:</strong> ${evt ? evt.title + ' (' + evt.id + ')' : pay.eventId}</div>
+      <div><strong>Amount Received:</strong> <span style="font-size:18px;font-weight:800;">${formatNaira(pay.amount)}</span></div>
+      <div><strong>Payment Method:</strong> ${pay.method} (Ref: ${pay.reference})</div>
+      <div><strong>Payment Date:</strong> ${pay.date}</div>
+      <div><strong>Verification Status:</strong> ${pay.status} ${pay.approvedBy ? '(Verified by ' + pay.approvedBy + ')' : ''}</div>
+    </div>
+  `);
+}
+
+function printKitchenPrepSheet(eventId) {
+  const evt = state.events.find(e => e.id === eventId);
+  if (!evt) return;
+  const dishes = state.menuItems.filter(m => (evt.selectedMenuIds || []).includes(m.id));
+  triggerPrintDocument(`
+    ${getPrintHeaderHtml('Kitchen Production & Scaling Manifest', evt.id)}
+    <div style="font-size:12px;margin-bottom:14px;">
+      <strong>Event:</strong> ${evt.title} • <strong>Date:</strong> ${evt.eventDate} • <strong>Portions:</strong> ${evt.guests} Guests<br/>
+      <strong>Venue:</strong> ${evt.venue}<br/>
+      <strong>Chef Notes:</strong> ${evt.notes || 'Standard banquet protocol'}
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+      <thead>
+        <tr style="background:#f1f5f9;text-align:left;">
+          <th style="padding:8px;">Dish Name</th>
+          <th style="padding:8px;">Portions</th>
+          <th style="padding:8px;">Scaled Raw Qty</th>
+          <th style="padding:8px;">Prep Specification</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${dishes.map(d => `
+          <tr>
+            <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-weight:700;">${d.name}</td>
+            <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${evt.guests} plates</td>
+            <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-weight:700;">${((d.qtyPerGuest || 0.2) * evt.guests).toFixed(1)} kg/L</td>
+            <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${d.prepNotes || ''}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `);
+}
+
+function printProfitabilityReport() {
+  triggerPrintDocument(`
+    ${getPrintHeaderHtml('Executive Event Profitability Report', 'RPT-' + Date.now().toString().slice(-5))}
+    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+      <thead>
+        <tr style="background:#f1f5f9;text-align:left;">
+          <th style="padding:8px;">Event</th>
+          <th style="padding:8px;">Guests</th>
+          <th style="padding:8px;text-align:right;">Revenue</th>
+          <th style="padding:8px;text-align:right;">Direct Cost</th>
+          <th style="padding:8px;text-align:right;">Net Profit</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${state.events.map(e => {
+          const f = computeEventFinancials(e);
+          return `
+            <tr>
+              <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${e.title} (${e.eventDate})</td>
+              <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${e.guests}</td>
+              <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;">${formatNaira(f.grandTotal)}</td>
+              <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;">${formatNaira(f.totalDirectCost)}</td>
+              <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">${formatNaira(f.netProfit)}</td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `);
+}
+
+/* ==========================================================================
+   15. MODULE 8: ADMIN SETTINGS, WHITE-LABEL BRANDING, RBAC & BACKUP
+   ========================================================================== */
+function renderSettings(container) {
+  const b = state.branding;
+  const status = getLicenseStatus();
+  const admin = getPrimaryAdminUser() || {};
+  container.innerHTML = `
+    <div class="space-y-6 animate-fade">
+      <!-- COMMERCIAL LICENSE & DEMO ERASURE CARD -->
+      <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${status.isActivated ? 'bg-emerald-500 text-slate-950' : 'bg-amber-400 text-slate-950'}">${status.planLabel}</span>
+            <span class="text-xs font-mono text-amber-300">ID: ${status.installId}</span>
+          </div>
+          <h3 class="text-lg font-extrabold">Commercial Licensing &amp; Clean Onboarding</h3>
+          <p class="text-xs text-slate-300">Vendor Desk: <b>Larhall Technologies (08062324022)</b> • Erase demo sample data before live deployment.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openOnboardingModal(false)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-user-tie"></i> Client &amp; CEO Onboarding Wizard
+          </button>
+          <button onclick="confirmEraseDemoData()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-broom"></i> 1-Click Erase Demo Data
+          </button>
+          <button onclick="showLockScreen(true)" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">
+            Activate / Manage License
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN ADMIN / CEO PROFILE CARD -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">Main Admin / CEO Executive Profile</h3>
+            <p class="text-xs text-slate-500">Update the primary CEO / Managing Director details, official contact info, and master login PIN</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">Primary Account: ${admin.id || 'u_admin'}</span>
+        </div>
+        <form onsubmit="saveCeoProfileSettings(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Admin / CEO Full Name *</label>
+            <input required name="ceoName" value="${admin.name || b.ceoName || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Executive Title / Role *</label>
+            <input required name="ceoTitle" value="${admin.title || b.ceoTitle || 'CEO / Managing Director'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">CEO Direct Phone *</label>
+            <input required name="ceoPhone" value="${admin.phone || b.ceoPhone || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">CEO Official Email</label>
+            <input type="email" name="ceoEmail" value="${admin.email || b.ceoEmail || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Master Login Username *</label>
+            <input required name="ceoUsername" value="${admin.username || 'admin'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Master Security PIN (4–6 Digits) *</label>
+            <input required name="ceoPin" value="${admin.pin || '1234'}" minlength="4" maxlength="6" pattern="[0-9]{4,6}" inputmode="numeric" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl brand-bg text-white text-xs font-bold shadow-sm">Save Main Admin / CEO Details</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- MULTI-USER RBAC MANAGEMENT -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">Staff Accounts & Role-Based Access Control (RBAC)</h3>
+            <p class="text-xs text-slate-500">Control module visibility, financial margin access & payment approvals by staff PIN</p>
+          </div>
+          <button onclick="openAddUserModal()" class="px-3.5 py-2 rounded-xl brand-bg text-white text-xs font-bold">+ Add System User</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b border-slate-200">
+                <th class="py-2.5 px-3">Staff Name</th>
+                <th class="py-2.5 px-3">Access Role</th>
+                <th class="py-2.5 px-3">Login PIN</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${state.users.map(u => `
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-slate-900">${u.name}${u.title ? `<span class="block text-[11px] font-normal text-slate-500">${u.title}</span>` : ''}</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${ROLE_PERMISSIONS[u.role]?.label || u.role}</span></td>
+                  <td class="py-2.5 px-3 font-mono">${u.pin}</td>
+                  <td class="py-2.5 px-3"><span class="font-bold ${u.active ? 'text-emerald-600' : 'text-red-600'}">${u.active ? 'Active' : 'Suspended'}</span></td>
+                  <td class="py-2.5 px-3 text-right">
+                    ${u.id !== 'u_admin' && u.id !== 'u1' ? `<button onclick="toggleUserActive('${u.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 font-bold">${u.active ? 'Suspend' : 'Enable'}</button>` : '<span class="text-slate-400">Primary CEO</span>'}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- WHITE-LABEL BRANDING & TAX SETTINGS -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <h3 class="font-extrabold text-slate-900 text-base mb-1">White-Label Branding, Logo &amp; Tax Rates</h3>
+        <p class="text-xs text-slate-500 mb-4">Customize invoices, receipts, and navigation chrome for your catering &amp; events brand</p>
+        <form onsubmit="saveBrandingSettings(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Company / Brand Name *</label>
+            <input required name="companyName" value="${b.companyName || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tagline / Motto</label>
+            <input name="motto" value="${b.motto || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Bookings Phone *</label>
+            <input required name="phone" value="${b.phone || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Head Office / Kitchen Address *</label>
+            <input required name="address" value="${b.address || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Brand Accent Color</label>
+            <input type="color" name="accentColor" value="${b.accentColor || '#b45309'}" class="h-10 w-full rounded-xl border border-slate-300 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Service Charge (%)</label>
+            <input type="number" step="0.1" min="0" name="serviceChargeRate" value="${b.serviceChargeRate ?? 10}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">VAT Rate (%)</label>
+            <input type="number" step="0.1" min="0" name="vatRate" value="${b.vatRate ?? 7.5}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Company Logo Upload</label>
+            <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-slate-100 file:text-slate-800 hover:file:bg-slate-200" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl brand-bg text-white text-xs font-bold shadow-sm">Save Branding &amp; Tax Rates</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- BACKUP & RESTORE -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-base">Database Backup &amp; Restore</h3>
+          <p class="text-xs text-slate-500">Export a full JSON snapshot of your events, menus, inventory, payments &amp; audit trail</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportJsonBackup()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+            <i class="fa-solid fa-download mr-1.5"></i> Export JSON Backup
+          </button>
+          <label class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer">
+            <i class="fa-solid fa-upload mr-1.5"></i> Restore Backup
+            <input type="file" accept="application/json" onchange="importJsonBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function saveCeoProfileSettings(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const ceoName = fd.get('ceoName').trim();
+  const ceoTitle = fd.get('ceoTitle').trim() || 'CEO / Managing Director';
+  const ceoPhone = fd.get('ceoPhone').trim();
+  const ceoEmail = fd.get('ceoEmail').trim();
+  const ceoUsername = fd.get('ceoUsername').trim() || 'admin';
+  const ceoPin = fd.get('ceoPin').trim();
+
+  if (!/^\d{4,6}$/.test(ceoPin)) {
+    showToast('Security PIN must be 4 to 6 numeric digits.', 'error');
+    return;
+  }
+
+  const admin = getPrimaryAdminUser();
+  if (admin) {
+    admin.id = 'u_admin';
+    admin.name = ceoName;
+    admin.title = ceoTitle;
+    admin.phone = ceoPhone;
+    admin.email = ceoEmail;
+    admin.username = ceoUsername;
+    admin.pin = ceoPin;
+  }
+  state.branding.ceoName = ceoName;
+  state.branding.ceoTitle = ceoTitle;
+  state.branding.ceoPhone = ceoPhone;
+  state.branding.ceoEmail = ceoEmail;
+
+  saveState();
+  applyBrandingTheme();
+  buildNavigation();
+  logAudit(`Updated Main Admin / CEO details: ${ceoName} (${ceoTitle})`);
+  renderCurrentTab();
+  showToast('Main Admin / CEO profile updated!', 'success');
+}
+
+function saveBrandingSettings(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  state.branding.companyName = fd.get('companyName').trim();
+  state.branding.motto = fd.get('motto').trim();
+  state.branding.address = fd.get('address').trim();
+  state.branding.phone = fd.get('phone').trim();
+  state.branding.serviceChargeRate = Number(fd.get('serviceChargeRate')) || 0;
+  state.branding.vatRate = Number(fd.get('vatRate')) || 0;
+  state.branding.accentColor = fd.get('accentColor');
+  saveState();
+  applyBrandingTheme();
+  logAudit('Updated white-label branding & tax configuration');
+  showToast('Branding & tax settings saved!', 'success');
+}
+
+function handleLogoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.branding.logoDataUrl = reader.result;
+    saveState();
+    applyBrandingTheme();
+    showToast('Company logo updated!', 'success');
+  };
+  reader.readAsDataURL(file);
+}
+
+function openAddUserModal() {
+  openModal('Create Staff User & RBAC Role', `
+    <form onsubmit="saveNewUser(event)" class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold mb-1">Staff Full Name *</label>
+        <input required name="name" placeholder="e.g. Funke Akindele" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">Access Control Role *</label>
+        <select name="role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          ${Object.entries(ROLE_PERMISSIONS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">4-Digit Security PIN *</label>
+        <input required name="pin" maxlength="6" inputmode="numeric" placeholder="e.g. 6789" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl brand-bg text-white text-xs font-bold">Create User</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveNewUser(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  state.users.push({
+    id: 'u-' + Date.now().toString(36),
+    name: fd.get('name').trim(),
+    username: fd.get('name').trim().toLowerCase().replace(/\s+/g, ''),
+    role: fd.get('role'),
+    pin: fd.get('pin').trim(),
+    active: true
+  });
+  saveState();
+  logAudit(`Created staff user ${fd.get('name')} (${fd.get('role')})`);
+  closeModal();
+  renderCurrentTab();
+  showToast('Staff user created!', 'success');
+}
+
+function toggleUserActive(userId) {
+  const u = state.users.find(x => x.id === userId);
+  if (u) {
+    u.active = !u.active;
+    saveState();
+    renderCurrentTab();
+  }
+}
+
+function exportJsonBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Larhall-EventPro-Backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Database backup exported!', 'success');
+}
+
+function importJsonBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed.events || !parsed.branding) throw new Error('Invalid backup structure');
+      const currentInstallId = state.license.installId;
+      state = parsed;
+      state.license.installId = currentInstallId; // Preserve hardware installation binding
+      saveState();
+      applyBrandingTheme();
+      renderCurrentTab();
+      showToast('Backup restored successfully!', 'success');
+    } catch (err) {
+      showToast('Invalid JSON backup file.', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ==========================================================================
+   16. UI HELPERS: QUICK ACTIONS, TOASTS & MODALS
+   ========================================================================== */
+function openQuickActionModal() {
+  const perms = getUserPermissions();
+  openModal('Quick Action Launcher', `
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      ${perms.tabs.includes('events') ? `
+        <button onclick="closeModal(); openEventFormModal()" class="p-4 rounded-2xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-left transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl brand-soft-bg brand-text flex items-center justify-center"><i class="fa-solid fa-calendar-plus"></i></div>
+          <div><p class="font-bold text-sm text-slate-900">New Event Booking</p><p class="text-xs text-slate-500">Wedding, Corporate or Party</p></div>
+        </button>
+      ` : ''}
+      ${perms.tabs.includes('catering') ? `
+        <button onclick="closeModal(); openMenuModal()" class="p-4 rounded-2xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-left transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center"><i class="fa-solid fa-utensils"></i></div>
+          <div><p class="font-bold text-sm text-slate-900">Add Catering Dish</p><p class="text-xs text-slate-500">Menu pricing & plate cost</p></div>
+        </button>
+      ` : ''}
+      ${perms.tabs.includes('finance') ? `
+        <button onclick="closeModal(); openPaymentModal()" class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-left transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-naira-sign"></i></div>
+          <div><p class="font-bold text-sm text-slate-900">Record Client Deposit</p><p class="text-xs text-slate-500">Log installment & receipt</p></div>
+        </button>
+        <button onclick="closeModal(); openExpenseModal()" class="p-4 rounded-2xl border border-slate-200 hover:border-slate-500 hover:bg-slate-50 text-left transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-receipt"></i></div>
+          <div><p class="font-bold text-sm text-slate-900">Log Event Expense</p><p class="text-xs text-slate-500">Market run, diesel or wages</p></div>
+        </button>
+      ` : ''}
+    </div>
+  `);
+}
+
+function openModal(title, bodyHtml) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  const modal = document.getElementById('app-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeModal() {
+  const modal = document.getElementById('app-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function openConfirmDialog({ title, message, okText = 'Confirm', onConfirm }) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-message').textContent = message;
+  const okBtn = document.getElementById('confirm-ok-btn');
+  const cancelBtn = document.getElementById('confirm-cancel-btn');
+  okBtn.textContent = okText;
+  const modal = document.getElementById('confirm-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+
+  const cleanup = () => {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  };
+  cancelBtn.onclick = cleanup;
+  okBtn.onclick = () => {
+    cleanup();
+    if (onConfirm) onConfirm();
+  };
+}
+
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const colors = {
+    success: 'bg-emerald-900 text-white border-emerald-700',
+    error: 'bg-red-900 text-white border-red-700',
+    info: 'bg-slate-900 text-white border-slate-700'
+  };
+  const toast = document.createElement('div');
+  toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold flex items-center justify-between gap-3 animate-fade ${colors[type] || colors.info}`;
+  toast.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="text-white/70 hover:text-white"><i class="fa-solid fa-xmark"></i></button>`;
+  container.appendChild(toast);
+  setTimeout(() => { if (toast.parentElement) toast.remove(); }, 4200);
+}
+
+/* ==========================================================================
+   17. BOOTSTRAP APPLICATION ON LOAD
+   ========================================================================== */
+window.addEventListener('DOMContentLoaded', () => {
+  initPwaAndTheme();
+  const validLicense = checkLicenseGate();
+  if (!validLicense) return;
+
+  if (getCurrentUser()) {
+    document.getElementById('app-shell').classList.remove('hidden');
+    buildNavigation();
+    renderCurrentTab();
+    if (!state.onboardingCompleted) {
+      openOnboardingModal(false);
+    }
+  } else {
+    showLoginScreen();
+  }
+});
+</script>
+</body>
+</html>
